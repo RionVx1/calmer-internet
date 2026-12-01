@@ -70,4 +70,4 @@ Verified after the polish with a local build + screenshots (desktop 1440, mobile
 
 ## Launch placeholders
 
-Before launch, replace `https://calmer-internet.example`, `hello@example.com`, and Advertise traffic “to be updated” text. README calls these **replace before launch**. No deployment was performed; auto-publishing is off.
+Contact email is now `dazai0x13@gmail.com` (temporary, set 2026-12-01). Before launch, still replace `https://calmer-internet.example` and Advertise traffic “to be updated” text. README calls these **replace before launch**.
