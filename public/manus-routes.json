@@ -1,0 +1,52 @@
+{
+  "routes": [
+    {
+      "path": "/",
+      "title": "Calmer Internet \u2014 Free private browser tools"
+    },
+    {
+      "path": "/about/",
+      "title": "About Calmer Internet"
+    },
+    {
+      "path": "/privacy/",
+      "title": "Privacy \u2014 Calmer Internet"
+    },
+    {
+      "path": "/advertise/",
+      "title": "Advertise \u2014 Calmer Internet"
+    },
+    {
+      "path": "/tools/compress-image/",
+      "title": "Compress Image"
+    },
+    {
+      "path": "/tools/resize-image/",
+      "title": "Resize & Convert Image"
+    },
+    {
+      "path": "/tools/crop-image/",
+      "title": "Crop Image"
+    },
+    {
+      "path": "/tools/images-to-pdf/",
+      "title": "Images to PDF"
+    },
+    {
+      "path": "/tools/qr-code/",
+      "title": "QR Code Generator"
+    },
+    {
+      "path": "/tools/password-generator/",
+      "title": "Password & Text Utilities"
+    },
+    {
+      "path": "/tools/video/",
+      "title": "Video Tools \u2014 your file, your device"
+    },
+    {
+      "path": "/tools/skill-review/",
+      "title": "AI Skill Security Review"
+    }
+  ]
+}

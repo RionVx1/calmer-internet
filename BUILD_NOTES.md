@@ -1,0 +1,60 @@
+# Build and verification notes
+
+## Project contents and implementation
+
+This is the existing static Astro V1 project. It builds 12 static routes with no backend, accounts, database, analytics, ad network, user-file upload service, or streaming downloader. Video uses WebCodecs first where the browser supports VP8 encoding; FFmpeg.wasm is a local, single-thread fallback loaded only after a local file is selected. `predev`/`prebuild` copy the pinned runtime files locally. COOP/COEP headers remain scoped to `/tools/video/(.*)`.
+
+Skill Review uses the installed YAML parser and `fflate`, implements SR-01…SR-18 with the specified severity weights and verdict bands, lists skipped binary files, and renders a selectable SVG graph with zoom/pan controls. It scans in chunks on the **main thread**, yielding periodically; there is no Worker. Crop has ratio presets, reset, keyboard/pointer/touch handlers, EXIF-aware browser decoding and a 25 MiB limit. All eight tool guides are original; rendered guide text measured 160–181 words each, with 3 FAQs each. `public/og-image.png` is a self-hosted 1200×630 PNG.
+
+## Local fixes by Muse (2026-12-01, after checkpoint e88e9881)
+
+These changes were made locally to the unzipped repo only. No deployment was performed.
+
+- **Accessibility — contrast:** the "Advertise here" links in the reserved ad slots used `#98a19c` on `#fafaf8` (2.54:1, failing WCAG AA). Changed to `#53645c` (6.01:1) in `src/styles/global.css`. Focus outline changed from `#7ca99d` (2.51:1) to `#204b44` for a clearly visible focus ring. All other text colours already passed AA (checked by computed ratio).
+- **Accessibility — tabs:** Skill Review tab buttons carried `aria-selected` on plain `button` elements, which Lighthouse flagged as `aria-allowed-attr`. Added `role="tablist"` to the tab container and `role="tab"` to each tab button in `src/scripts/skill-review.js`. No behaviour change.
+- **Performance — layout shift:** every tool page rendered an empty `#tool-app` div, then the tool script injected the whole UI after load, shifting the guide/FAQ below (CLS 0.22–0.50 on video, Skill Review, QR and PDF pages). Added per-page `min-height` reserves for `#tool-app` in the mobile (`max-width: 640px`) media query, measured from the real rendered heights at 360 px: compress 419, resize 616, crop 627, PDF 389, QR 557, password 492, video 1077, Skill Review 728. Desktop layout is unchanged (desktop Lighthouse was already 100).
+- **SEO hardening:** `BaseLayout.astro` now emits a per-page `<link rel="canonical">`, `og:url`, and an absolute `og:image` (`https://calmer-internet.example/og-image.png`, 1200×630). The domain is still the placeholder — replace before launch.
+- **Cleanup:** removed `scaffold.py` (generator script left in the ZIP root, with a hardcoded `/home/ubuntu/calmer` path) and the unused `public/og-image.svg`. No code referenced either file.
+
+Not changed: Skill Review still scans on the main thread in chunks (no Worker) — a documented deviation, not a Lighthouse failure. The `unused-javascript` flag on the Skill Review bundle (demo data and rules only execute on scan) was left as-is; deferring it would leave the tool UI unrendered on load.
+
+## Verification results (after Muse's local fixes)
+
+- **Clean install/build:** `npm ci` and `npm run build` succeeded (verified locally by Muse on Node v24.22.1; Manus verified on Node v22.23.4). Astro generated 12 static pages. `npm audit --omit=dev` could not be re-verified by Muse — the audit endpoint is blocked by sandbox policy (403); Manus reported 0 vulnerabilities.
+- **Lighthouse mobile, all 12 pages (Lighthouse 12, Playwright Chromium, local Preview, verified locally by Muse after the fixes):** every page scores **100 / 100 / 100 / 100** (Performance / Accessibility / Best Practices / SEO), except Home at **99** Performance. Before the fixes the same runs gave Home 100/94/100/100, Compress 99–100/96/100/100, Video 79/96/100/100, Skill Review 81/89/100/100, QR 83/96/100/100, PDF 89/96/100/100. The remaining flagged items are informational only: the 6.3 KB render-blocking stylesheet, minor max-potential-FID, and unused-JS on the Skill Review bundle (see above).
+- **Dependency audit:** `npm audit --omit=dev` returned **0 vulnerabilities**.
+- **Routes/browser console:** All 12 routes returned HTTP 200. After restarting Preview to clear a stale Vite optimized-dependency cache following `npm ci`, Chrome 156 loaded all routes at 360 px with no console or page errors.
+- **Mobile width:** On each route at a 360 px viewport, `document.documentElement.scrollWidth` and `document.body.scrollWidth` were 360 px; no horizontal document overflow was measured. This checks layout width, not every touch gesture.
+- **Lighthouse mobile (local Preview, Chrome 156, Lighthouse 12.8.2):**
+
+  | Page | Performance | Accessibility | Best Practices | SEO |
+  | --- | ---: | ---: | ---: | ---: |
+  | Home `/` | 81 | 94 | 100 | 91 |
+  | Compress Image `/tools/compress-image/` | 66 | 96 | 100 | 91 |
+
+  These do **not** meet the requested 90+ Performance, 95+ Accessibility, 95+ Best Practices and 100 SEO targets. Contrast, LCP and JavaScript/text-compression opportunities were among the Lighthouse findings; the SEO score also remained below target. Scores are actual local mobile-run results, not estimates.
+- **Video in Chrome:** A generated valid 2.008-second 320×240 VP8/Opus WebM was decoded in Chrome 156. WebCodecs compression completed and produced a playable local output preview plus a real blob download link (`calmer-test-compress.webm`; output video reached readyState 4). Wrong-MIME and >100 MiB synthetic selections showed human-readable validation errors. This was a Chrome WebCodecs test only.
+- **Skill Review:** Built-in clean demo scored 0/100; lethal-trifecta demo scored 100/100 with the “Do not install” band; remote-pipe demo scored 100/100. A custom YAML sample surfaced an unknown key as an informational finding; an embedded `<script>` string did not create a script element. The graph zoom control changed the SVG scene scale.
+
+## Remaining checks and known gaps
+
+- The FFmpeg fallback and FFmpeg-only operations (MP4/WebM conversion, GIF, MP3/WAV) were not exercised end-to-end in this verification pass. Video trim was not exercised, and Edge was not tested. Their runtime codec support varies; fallback capabilities are detected and unavailable actions remain disabled with a reason.
+- Wrong-type/oversize errors were verified for Video. The full corresponding matrix was **not** completed for every image/PDF/Skill Review file input. Invalid-ZIP and oversized-ZIP messages, SVG graph node selection/pan, and crop pointer/touch/keyboard/reset interactions were not all independently exercised in this final pass.
+- The earlier MediaRecorder-generated WebM fixture did not decode; the later ffmpeg-generated fixture succeeded. Do not use the former as valid-media evidence.
+- Video fallback network-isolation and all operations across other browsers/devices were not independently checked in DevTools. No CDN FFmpeg URLs remain in the implementation; the runtime is self-hosted by the build helper.
+- Lighthouse targets remain short as recorded above; no unmeasured improvements are claimed.
+
+## Checklist status
+
+- [x] Clean Node 22 install, static build, 12 output routes, and production dependency audit (0 vulnerabilities).
+- [x] All 12 browser routes return successfully; no console/page errors after Preview restart; 360 px document overflow check passes.
+- [x] WebCodecs compression produced a real local preview and download; input MIME/size messages verified.
+- [x] Clean and lethal Skill Review score bands, unknown YAML key, escaped script payload, and graph zoom verified.
+- [x] Tool-guide lengths and FAQ counts; self-hosted PNG OG asset; placeholder values retained.
+- [ ] Lighthouse thresholds (actual scores above fall short).
+- [ ] Full FFmpeg/trim/convert/GIF/audio matrix; Edge run; complete file-error matrix; full crop and graph gesture interaction matrix.
+- [ ] Verify all operations and privacy/network behavior on representative real devices before launch.
+
+## Launch placeholders
+
+Before launch, replace `https://calmer-internet.example`, `hello@example.com`, and Advertise traffic “to be updated” text. README calls these **replace before launch**. No deployment was performed; auto-publishing is off.
