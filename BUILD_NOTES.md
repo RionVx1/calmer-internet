@@ -36,6 +36,19 @@ Not changed: Skill Review still scans on the main thread in chunks (no Worker) �
 - **Video in Chrome:** A generated valid 2.008-second 320×240 VP8/Opus WebM was decoded in Chrome 156. WebCodecs compression completed and produced a playable local output preview plus a real blob download link (`calmer-test-compress.webm`; output video reached readyState 4). Wrong-MIME and >100 MiB synthetic selections showed human-readable validation errors. This was a Chrome WebCodecs test only.
 - **Skill Review:** Built-in clean demo scored 0/100; lethal-trifecta demo scored 100/100 with the “Do not install” band; remote-pipe demo scored 100/100. A custom YAML sample surfaced an unknown key as an informational finding; an embedded `<script>` string did not create a script element. The graph zoom control changed the SVG scene scale.
 
+## Unslop polish by Muse (2026-12-01, after Vercel deploy)
+
+Applied the [unslop](https://github.com/heydamir/unslop) skill (CC-BY-4.0) in polish mode to `src/styles/global.css` only. No layout, palette, copy, or feature changes. Audit + direction in `~/workspace/unslop-audit/AUDIT.md`.
+
+- **Spacing:** all values moved onto the 4px grid (page padding 46→48, tool-grid gap 14→16, card padding 20/22→20/24, mobile values 17/14/13/10→16/16/12/12, ad slot mobile 54→56).
+- **Radii:** one scale by size — controls 8, cards/toolbox 12/16, badge 4. Was 9/10/11/13/14/16/18.
+- **Type:** headings 500 (was browser-default 700), brand 600 (was 800), buttons/labels/badge 500 (was 600–750), eyebrow sentence case with 0.02em tracking (was uppercase, 0.12em). Hero h1 max 4.4rem→4rem so the two-line hero keeps no orphan. Numbers use `tabular-nums`.
+- **Cards:** hover lift removed; hover is now a surface step (`#f8faf8`) + border step. The `→` after each card title steps 3px forward on hover (the signature detail).
+- **File-drop zones (all five file tools):** the native file input overlapped its label ("Choose File / No file chosen" on top of "Choose an image or drop it here"). The input is now visually hidden, the label is the click target, and the zone shows a focus ring via `:focus-within`. No JS change; no drag/drop JS exists (the "drop it here" wording is aspirational).
+- **Left as-is (polish-mode exceptions):** hero has no visual (a product preview is a later suggestion, not a change); the 90px ad slot band stays (reserved leaderboard height); the 8 equal tool cards stay uniform (a tool directory by nature).
+
+Verified after the polish with a local build + screenshots (desktop 1440, mobile 390, Compress page): eyebrow sentence case, two-line hero with no orphan, drop zone clean, no audit item left open except the two exceptions above.
+
 ## Remaining checks and known gaps
 
 - The FFmpeg fallback and FFmpeg-only operations (MP4/WebM conversion, GIF, MP3/WAV) were not exercised end-to-end in this verification pass. Video trim was not exercised, and Edge was not tested. Their runtime codec support varies; fallback capabilities are detected and unavailable actions remain disabled with a reason.
