@@ -18,6 +18,16 @@ These changes were made locally to the unzipped repo only. No deployment was per
 
 Not changed: Skill Review still scans on the main thread in chunks (no Worker) — a documented deviation, not a Lighthouse failure. The `unused-javascript` flag on the Skill Review bundle (demo data and rules only execute on scan) was left as-is; deferring it would leave the tool UI unrendered on load.
 
+## Landing redesign (2026-12-01, external model + Muse integration)
+
+An external model redesigned the landing page and shared chrome from screenshots + the repo ZIP (direction: dark forest hero, 4-column tool grid with icon tiles, privacy band). Muse integrated it, fixed its defects, and verified it. Changed files: `src/styles/global.css`, `src/pages/index.astro`, `src/layouts/BaseLayout.astro`, `src/components/Header.astro`, `src/components/Footer.astro`, `src/components/ToolShell.astro`, plus new `public/icons.svg`, `public/toolkit-hero.webp`, `public/favicon.svg`. No tool script, tool page, route, dependency, or `vercel.json` (COOP/COEP still scoped to `/tools/video/`) was touched; `AdSlot.astro` is unchanged (ads stay hidden).
+
+- **Build bug fixed by Muse:** the model's `src/pages/index.astro` had the whole tools array on one line with literal `\n` sequences instead of newlines, so `astro build` failed with "Invalid Unicode escape sequence". Replaced with real newlines; build then succeeds (12 pages).
+- **Hero weight fixed by Muse:** the model's hero was a 1.7 MB PNG (`toolkit-hero.png`, 1536×1024). Converted to WebP quality 80 (51 KB) and added `width`/`height` attributes. The PNG was removed.
+- **OG image fixed by Muse:** the model had pointed `og:image` at the 1.7 MB hero and dropped the dimension tags. Restored to `og-image.png` (1200×630) with width/height tags.
+- **CLS reserves restored by Muse:** the model's new CSS dropped the per-page `#tool-app` min-height reserves (compress 419, resize 616, crop 627, PDF 389, QR 557, password 492, video 1077, Skill Review 728). Restored; the mobile `min-height:0!important` override was already present.
+- **Not invented:** hero stats (08 tools / 0 uploads / 100% in browser) are all true; no new tools, routes, claims, analytics, or external fetches. The handoff's "Manrope / DM Sans" type names are not actually loaded — the CSS uses the system font stack, so no remote font fetch exists. The `public/icons.svg` sprite is currently unused (homepage icons are inline); kept as the reusable set. The header nav no longer links Advertise (still linked from the footer and the route still exists).
+
 ## Verification results (after Muse's local fixes)
 
 - **Clean install/build:** `npm ci` and `npm run build` succeeded (verified locally by Muse on Node v24.22.1; Manus verified on Node v22.23.4). Astro generated 12 static pages. `npm audit --omit=dev` could not be re-verified by Muse — the audit endpoint is blocked by sandbox policy (403); Manus reported 0 vulnerabilities.

@@ -1,4 +1,17 @@
 ---
 const {active=''}=Astro.props;
 ---
-<header class="site-header"><div class="wrap header-row"><a class="brand" href="/" aria-label="Calmer Internet home"><span class="brand-mark" aria-hidden="true">~</span><span>Calmer Internet</span></a><nav class="nav" aria-label="Main navigation"><a href="/#tools">Tools</a><a href="/tools/skill-review/">Skill Review</a><a href="/about/">About</a><a href="/advertise/">Advertise</a></nav></div></header>
+<header class="site-header">
+  <div class="wrap header-row">
+    <a class="brand" href="/" aria-label="Calmer Internet home">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M7 17.5 13 23l12-14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span>calmer<span class="brand-light"> internet</span></span>
+    </a>
+    <nav class="nav" aria-label="Main navigation">
+      <a class:list={{'active':active==='tools'}} href="/#tools">Explore tools</a>
+      <a class:list={{'active':active==='skill'}} href="/tools/skill-review/">Skill Review</a>
+      <a href="/about/">About</a>
+    </nav>
+    <a class="header-cta" href="/#tools">Get started <span aria-hidden="true">↗</span></a>
+  </div>
+</header>

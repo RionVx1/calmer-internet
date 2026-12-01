@@ -2,4 +2,15 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 const {title,description,guide,faqs=[]}=Astro.props;
 ---
-<BaseLayout title={title+' — Calmer Internet'} description={description}><article class="tool-shell"><span class="eyebrow">A free, private browser tool</span><h1>{title}</h1><p class="promise">No signup. Your file never leaves your device.</p><div class="toolbox"><slot/></div><section class="guide"><h2>A calmer way to {title.toLowerCase()}</h2><p>{guide}</p></section><section><h2>Frequently asked questions</h2>{faqs.map(f=><div class="faq"><h3>{f.q}</h3><p>{f.a}</p></div>)}</section></article></BaseLayout>
+<BaseLayout title={title+' — Calmer Internet'} description={description} active="tools">
+  <article class="tool-shell">
+    <div class="tool-intro">
+      <div class="tool-kicker"><a href="/">TOOLBOX</a><span aria-hidden="true">/</span> BROWSER TOOL</div>
+      <h1>{title}</h1>
+      <p class="promise">A focused tool for one simple task. <strong>Private, free, and ready when you are.</strong></p>
+    </div>
+    <div class="toolbox"><slot/></div>
+    <section class="guide"><span class="eyebrow">A QUICK GUIDE</span><h2>How to use {title.toLowerCase()}</h2><p>{guide}</p></section>
+    <section class="faq-section"><span class="eyebrow">GOOD TO KNOW</span><h2>Frequently asked questions</h2>{faqs.map(f=><div class="faq"><h3>{f.q}</h3><p>{f.a}</p></div>)}</section>
+  </article>
+</BaseLayout>
