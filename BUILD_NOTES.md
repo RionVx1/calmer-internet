@@ -95,3 +95,15 @@ End-to-end testing (43 cases, `~/workspace/calmer-tests/TEST-REPORT.md`) found 5
 ## Launch placeholders
 
 Contact email is now `dazai0x13@gmail.com` (temporary, set 2026-12-01). Before launch, still replace `https://calmer-internet.example` and Advertise traffic “to be updated” text. README calls these **replace before launch**.
+
+## Mobile fixes (2026-12-01, Muse)
+
+Phone layout was broken after the landing redesign; fixed with CSS-only changes plus one small JS change, all verified at 390px width (10 pages, 0px horizontal overflow) and re-tested (37/42 pass; the 5 fails are the same pre-existing harness artifacts as before).
+
+- **Hero image height (critical, all viewports):** the redesign fix added `width="1536" height="1024"` attributes to the hero `<img>` without `height:auto` in CSS, so the height presentational hint (1024px) won over the initial `height:auto` and the hero rendered 1594px tall on mobile / 1102px on desktop. Added `height:auto` to `.hero-art img`. Now 704px mobile / 616px desktop, correct aspect ratio.
+- **Mobile hero:** h1 3.35rem → 2.6rem (fixes the "Keep / simple." orphan break), tighter hero padding/stats spacing.
+- **Mobile header:** no longer sticky (`position:static`), "Get started" CTA hidden on phones (redundant with the hero button and nav).
+- **Form fields:** `.row>.field` is full-width on mobile (fixes the cramped quality slider on Compress; Width/Height on Resize stack too). Buttons in rows are unchanged (25/50/75/100 presets stay 4-in-a-row).
+- **Skill Review tabs:** `white-space:nowrap` + tighter padding/font so all three tabs fit on one line at 390px.
+- **Video toolbar:** Process / Cancel / Start over stack full-width on mobile (was a ragged 2+1 wrap).
+- **Crop:** the empty preview canvas is hidden until an image loads (`display:none` initially, shown in the file-load handler), removing the ~190px dead gap on the empty state.
