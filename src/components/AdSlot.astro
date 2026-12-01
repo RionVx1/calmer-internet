@@ -1,4 +1,5 @@
 ---
+const ADS_ENABLED = false; // Set to true when ads go live; hides the empty reserved bands meanwhile.
 const {position='top'}=Astro.props;
 ---
-<div class:list={['ad-slot',position]} aria-label={`Reserved ${position} advertising space`}><a href="/advertise/">Advertise here</a></div>
+{ADS_ENABLED && <div class:list={['ad-slot',position]} aria-label={`Reserved ${position} advertising space`}><a href="/advertise/">Advertise here</a></div>}

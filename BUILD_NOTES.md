@@ -49,6 +49,10 @@ Applied the [unslop](https://github.com/heydamir/unslop) skill (CC-BY-4.0) in po
 
 Verified after the polish with a local build + screenshots (desktop 1440, mobile 390, Compress page): eyebrow sentence case, two-line hero with no orphan, drop zone clean, no audit item left open except the two exceptions above.
 
+## Ad slots hidden (2026-12-01)
+
+The top and bottom ad slots are hidden for now — V1 is ad-free and the empty bands spoiled the look. `src/components/AdSlot.astro` has `ADS_ENABLED = false`; set it to `true` when ads go live. The slot markup, CSS, and the /advertise/ page are unchanged.
+
 ## Remaining checks and known gaps
 
 - The FFmpeg fallback and FFmpeg-only operations (MP4/WebM conversion, GIF, MP3/WAV) were not exercised end-to-end in this verification pass. Video trim was not exercised, and Edge was not tested. Their runtime codec support varies; fallback capabilities are detected and unavailable actions remain disabled with a reason.
