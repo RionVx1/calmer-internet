@@ -17,7 +17,7 @@ app.innerHTML = `
     <button id="reset" type="button">Reset</button>
   </div>
   <canvas id="canvas" class="preview" tabindex="0" role="img" aria-label="Image crop selection. Use pointer or touch to move and resize the selection. Use arrow keys to move; Shift plus arrow keys to resize." style="max-height:420px;touch-action:none;cursor:crosshair"></canvas>
-  <p class="hint">Drag outside the selection to create a crop. Drag inside to move it, or drag a visible handle to resize. Keyboard: focus the preview and use arrow keys to move; hold Shift with an arrow key to resize.</p>
+  <p class="hint">Drag across the photo to select a crop area. Drag inside the selection to move it, or drag a visible handle to resize. Keyboard: focus the preview and use arrow keys to move; hold Shift with an arrow key to resize.</p>
   <button id="save" type="button" disabled>Download crop</button>
 `;
 
@@ -214,7 +214,11 @@ canvas.addEventListener('pointerdown', (event) => {
   if (!source) return;
   const point = pointerPosition(event);
   const handle = hitHandle(point);
-  const action = handle ? 'resize' : insideSelection(point) ? 'move' : 'create';
+  // When the selection still covers the whole photo there is nothing to move,
+  // so a drag inside it starts a new crop area instead of a no-op move.
+  const fullSelection = selection && selection.x <= 0 && selection.y <= 0 &&
+    selection.x + selection.w >= canvas.width && selection.y + selection.h >= canvas.height;
+  const action = handle ? 'resize' : insideSelection(point) && !fullSelection ? 'move' : 'create';
   pointerAction = {
     type: action, point, original: { ...selection }, handle,
     offsetX: selection ? point.x - selection.x : 0,

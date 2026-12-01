@@ -3,7 +3,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
-const sourceDir = resolve(scriptDir, '../node_modules/@ffmpeg/core/dist/umd');
+const sourceDir = resolve(scriptDir, '../node_modules/@ffmpeg/core/dist/esm');
 const targetDir = resolve(scriptDir, '../public/ffmpeg');
 await mkdir(targetDir, { recursive: true });
 for (const asset of ['ffmpeg-core.js', 'ffmpeg-core.wasm']) {

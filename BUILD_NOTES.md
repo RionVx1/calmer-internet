@@ -53,6 +53,16 @@ Verified after the polish with a local build + screenshots (desktop 1440, mobile
 
 The top and bottom ad slots are hidden for now — V1 is ad-free and the empty bands spoiled the look. `src/components/AdSlot.astro` has `ADS_ENABLED = false`; set it to `true` when ads go live. The slot markup, CSS, and the /advertise/ page are unchanged.
 
+## Tool fixes (2026-12-01)
+
+End-to-end testing (43 cases, `~/workspace/calmer-tests/TEST-REPORT.md`) found 5 real failures; all are fixed here and re-verified locally. Skill Review was not tested.
+
+- **FFmpeg fallback (was completely broken):** `scripts/copy-ffmpeg-assets.mjs` now copies the **ESM** core (`@ffmpeg/core/dist/esm`) instead of the UMD core — `@ffmpeg/ffmpeg` 0.12.15's worker is a module worker whose dynamic `import()` needs the ESM default export. `src/scripts/video.js` also renders load errors with `error.message ?? error` (`errorText()` helper) so a string rejection no longer shows as "Unavailable: undefined", stores a failed load as `state.ffmpegError` (shown as "The local FFmpeg fallback failed to load (…)." instead of a stale "Checking…" line), and the stale catch handlers call `refreshControls()` instead of overwriting the capability line. Verified: convert to MP4 (h264 + aac), GIF, MP3, WAV all produce real outputs.
+- **Audio detection regex:** the probe regex did not match MP4 stream lines (`Stream #0:1[0x2](und): Audio:`), so MP3/WAV extraction from MP4 files was wrongly refused as "no audio track". Now `/Stream #\d+:\d+.*?: Audio:/`. Verified with MP3 extraction from an MP4 with AAC audio.
+- **Crop drag:** when the selection still covers the whole photo, a drag inside it now starts a new crop area instead of a no-op move; hint text updated to "Drag across the photo to select a crop area." Verified: plain drag now yields 1200×750 instead of the full photo.
+- **WebCodecs audio note:** finished status now says "Note: this output is video-only — the original audio track was not copied." for WebCodecs outputs.
+- **Resize (no change):** the reported "silently ignored dimensions" failure was a test-harness artifact — the site already shows "Enter dimensions from 1 to 12,000 pixels." and produces no output. Verified directly; harness regexes fixed instead.
+
 ## Remaining checks and known gaps
 
 - The FFmpeg fallback and FFmpeg-only operations (MP4/WebM conversion, GIF, MP3/WAV) were not exercised end-to-end in this verification pass. Video trim was not exercised, and Edge was not tested. Their runtime codec support varies; fallback capabilities are detected and unavailable actions remain disabled with a reason.

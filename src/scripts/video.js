@@ -80,6 +80,7 @@ const state = {
   ffmpeg: null,
   ffmpegLoading: null,
   ffmpegCapabilities: null,
+  ffmpegError: null,
   hasAudio: null,
   generation: 0,
   busy: false,
@@ -89,6 +90,10 @@ const setStatus = (message, kind = '') => {
   status.textContent = message;
   status.className = `status${kind ? ` ${kind}` : ''}`;
 };
+// FFmpeg rejects its load promise with a raw string, not an Error, so read
+// .message only when it exists — otherwise the user would see "undefined".
+const errorText = (error) => (error && typeof error.message === 'string' ? error.message : String(error ?? 'Unknown error'));
+const ffmpegCheckReason = (what) => state.ffmpegError ? `The local FFmpeg fallback failed to load (${state.ffmpegError}).` : `Checking the local FFmpeg fallback for ${what}.`;
 const show = (selector, yes) => $(selector).classList.toggle('hide', !yes);
 const clearOutput = () => {
   if (state.outputUrl) URL.revokeObjectURL(state.outputUrl);
@@ -118,6 +123,7 @@ const releaseFFmpeg = () => {
   state.ffmpeg = null;
   state.ffmpegLoading = null;
   state.ffmpegCapabilities = null;
+  state.ffmpegError = null;
   state.hasAudio = null;
 };
 
@@ -127,7 +133,7 @@ function getOperationCapability() {
   if (op === 'compress' || op === 'trim') {
     if (state.encoderSupported) return { enabled: true, engine: 'webcodecs', note: 'WebCodecs is ready; this action creates a video-only WebM locally.' };
     if (state.ffmpegCapabilities?.webm) return { enabled: true, engine: 'ffmpeg', note: 'Using the locally bundled FFmpeg.wasm fallback to create WebM.' };
-    if (!state.ffmpegCapabilities) return { enabled: false, reason: 'Checking the local FFmpeg fallback for a supported WebM encoder.' };
+    if (!state.ffmpegCapabilities) return { enabled: false, reason: ffmpegCheckReason('a supported WebM encoder') };
     return { enabled: false, reason: 'No supported VP8/WebM encoder is available in this browser.' };
   }
   if (op === 'convert') {
@@ -135,19 +141,19 @@ function getOperationCapability() {
     if (format === 'webm' && state.encoderSupported) return { enabled: true, engine: 'webcodecs', note: 'WebCodecs can transcode to video-only WebM. Audio tracks are not copied.' };
     if (format === 'mp4' && state.ffmpegCapabilities?.mp4) return { enabled: true, engine: 'ffmpeg', note: 'FFmpeg.wasm will convert locally to MP4.' };
     if (format === 'webm' && state.ffmpegCapabilities?.webm) return { enabled: true, engine: 'ffmpeg', note: 'FFmpeg.wasm will convert locally to WebM.' };
-    if (!state.ffmpegCapabilities) return { enabled: false, reason: 'Checking the local FFmpeg fallback for this output format.' };
+    if (!state.ffmpegCapabilities) return { enabled: false, reason: ffmpegCheckReason('this output format') };
     return { enabled: false, reason: `This browser's FFmpeg build has no verified ${format.toUpperCase()} encoder.` };
   }
   if (op === 'gif') {
     if (state.ffmpegCapabilities?.gif) return { enabled: true, engine: 'ffmpeg', note: 'FFmpeg.wasm will create a GIF, limited to 10 seconds and 480 px wide.' };
-    return { enabled: false, reason: !state.ffmpegCapabilities ? 'Checking the local FFmpeg fallback for GIF support.' : 'This browser has no verified GIF encoder in its FFmpeg build.' };
+    return { enabled: false, reason: !state.ffmpegCapabilities ? ffmpegCheckReason('GIF support') : 'This browser has no verified GIF encoder in its FFmpeg build.' };
   }
   if (op === 'audio') {
     const format = $('#audio-format').value;
     const supported = format === 'mp3' ? state.ffmpegCapabilities?.mp3 : state.ffmpegCapabilities?.wav;
     if (state.ffmpegCapabilities && state.hasAudio === false) return { enabled: false, reason: 'This video has no audio track to extract.' };
     if (supported) return { enabled: true, engine: 'ffmpeg', note: `FFmpeg.wasm will extract ${format.toUpperCase()} audio locally.` };
-    return { enabled: false, reason: !state.ffmpegCapabilities ? `Checking the local FFmpeg fallback for ${format.toUpperCase()} support.` : `This browser's FFmpeg build has no verified ${format.toUpperCase()} encoder.` };
+    return { enabled: false, reason: !state.ffmpegCapabilities ? ffmpegCheckReason(`${format.toUpperCase()} support`) : `This browser's FFmpeg build has no verified ${format.toUpperCase()} encoder.` };
   }
   return { enabled: false, reason: 'Select a supported operation.' };
 }
@@ -231,11 +237,8 @@ input.addEventListener('change', async () => {
     refreshControls();
     if (!state.encoderSupported) {
       capability.textContent = 'WebCodecs is unavailable for this file; loading the local FFmpeg fallback…';
-      getFFmpeg(fileToken).then(refreshControls).catch((error) => {
-        if (fileToken === state.generation) {
-          capability.textContent = `Unavailable: ${error.message}`;
-          processButton.disabled = true;
-        }
+      getFFmpeg(fileToken).then(refreshControls).catch(() => {
+        if (fileToken === state.generation) refreshControls();
       });
     }
   };
@@ -255,8 +258,8 @@ for (const selector of ['#operation', '#quality', '#quality-value', '#format', '
   if (state.file && needsFallback && !state.ffmpegCapabilities && !state.ffmpegLoading) {
     const token = state.generation;
     capability.textContent = 'Loading the local FFmpeg fallback and checking available encoders…';
-    getFFmpeg(token).then(refreshControls).catch((error) => {
-      if (token === state.generation) capability.textContent = `Unavailable: ${error.message}`;
+    getFFmpeg(token).then(refreshControls).catch(() => {
+      if (token === state.generation) refreshControls();
     });
   }
 });
@@ -431,7 +434,7 @@ async function getFFmpeg(token) {
       mediaInfo = logText;
       try { await ffmpeg.deleteFile('probe-input'); } catch {}
     }
-    state.hasAudio = /Stream #\d+:\d+(?:\([^)]+\))?: Audio:/.test(mediaInfo);
+    state.hasAudio = /Stream #\d+:\d+.*?: Audio:/.test(mediaInfo);
     logText = '';
     await ffmpeg.exec(['-hide_banner', '-encoders']);
     const encoderList = logText;
@@ -445,7 +448,7 @@ async function getFFmpeg(token) {
     };
     state.ffmpeg = ffmpeg;
     return ffmpeg;
-  })().catch((error) => { state.ffmpegLoading = null; throw error; });
+  })().catch((error) => { state.ffmpegLoading = null; state.ffmpegError = errorText(error); throw error; });
   const ffmpeg = await state.ffmpegLoading;
   assertActive(token);
   refreshControls();
@@ -535,10 +538,10 @@ processButton.addEventListener('click', async () => {
     assertActive(token);
     presentOutput(result);
     progress.value = 100;
-    setStatus(`Finished locally: ${result.name}. Preview it here or download the output.`, 'success');
+    setStatus(`Finished locally: ${result.name}. Preview it here or download the output.${cap.engine === 'webcodecs' ? ' Note: this output is video-only — the original audio track was not copied.' : ''}`, 'success');
   } catch (error) {
     if (error?.name === 'AbortError' || state.controller?.signal.aborted) setStatus('Processing cancelled.');
-    else setStatus(error?.message || 'Processing failed. The input file was not uploaded.', 'error');
+    else setStatus(error ? errorText(error) : 'Processing failed. The input file was not uploaded.', 'error');
   } finally {
     if (token === state.generation) {
       state.busy = false;
