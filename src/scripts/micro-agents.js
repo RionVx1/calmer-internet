@@ -1,8 +1,11 @@
 // Micro Agents — tiny single-task AI models that run 100% in the browser.
-// No chat LLM here by design: each agent does one job (similarity, sentiment,
-// image match) with a model of tens of MB. Library: Transformers.js (ONNX +
-// WebAssembly). Models download once from Hugging Face and stay cached in the
-// browser; nothing is uploaded anywhere.
+// Seven agents: text similarity, sentiment, image match, a small chat model
+// (360M params — the smallest instruct-tuned chat model with a ready browser
+// build), speech-to-text, OCR and translation. Library: Transformers.js
+// (ONNX + WebAssembly, WebGPU for the chat model when available). Models
+// download once from Hugging Face and stay cached in the browser; nothing
+// is uploaded anywhere. Every card links its model's source so the original
+// authors are credited.
 const app = document.querySelector('#tool-app');
 
 // ESM CDNs for @huggingface/transformers v4 — tried in order until one loads.
@@ -10,7 +13,7 @@ const LIB_URLS = [
   'https://esm.sh/@huggingface/transformers@4.3.2',
   'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/+esm',
 ];
-let TF = null; // { pipeline, env }
+let TF = null; // { pipeline, env, TextStreamer }
 
 const AGENTS = {
   sim: {
@@ -21,6 +24,7 @@ const AGENTS = {
       { id: 'Xenova/bge-small-en-v1.5', label: 'bge-small-en-v1.5 · 33 MB', size: '33 MB' },
     ],
     task: 'feature-extraction',
+    source: { label: 'sentence-transformers · all-MiniLM-L6-v2', url: 'https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2', build: 'ONNX build: Xenova' },
   },
   sentiment: {
     title: 'Sentiment',
@@ -29,6 +33,7 @@ const AGENTS = {
       { id: 'Xenova/distilbert-base-uncased-finetuned-sst-2-english', label: 'DistilBERT SST-2 · 68 MB', size: '68 MB' },
     ],
     task: 'text-classification',
+    source: { label: 'DistilBERT · SST-2', url: 'https://huggingface.co/distilbert/distilbert-base-uncased-finetuned-sst-2-english', build: 'ONNX build: Xenova' },
   },
   image: {
     title: 'Image similarity',
@@ -37,12 +42,54 @@ const AGENTS = {
       { id: 'Xenova/dinov2-small', label: 'DINOv2-small · 24 MB', size: '24 MB' },
     ],
     task: 'image-feature-extraction',
+    source: { label: 'Meta AI · DINOv2-small', url: 'https://huggingface.co/facebook/dinov2-small', build: 'ONNX build: Xenova' },
+  },
+  chat: {
+    title: 'Small chat',
+    job: 'A tiny chat model (360M parameters) that answers in your browser. Keep questions short — it is a demo, not a full assistant, and it can be wrong.',
+    models: [
+      { id: 'onnx-community/SmolLM2-360M-Instruct-ONNX', label: 'SmolLM2-360M-Instruct · 260 MB on GPU / 369 MB on CPU', size: '260 MB' },
+    ],
+    task: 'text-generation',
+    source: { label: 'Hugging Face · SmolLM2-360M-Instruct', url: 'https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct', build: 'ONNX build: onnx-community' },
+  },
+  stt: {
+    title: 'Speech to text',
+    job: 'Turn speech into text — upload an audio file or record with your microphone. Runs on your device.',
+    models: [
+      { id: 'Xenova/whisper-tiny', label: 'Whisper-tiny · 39 MB', size: '39 MB' },
+    ],
+    task: 'automatic-speech-recognition',
+    source: { label: 'OpenAI · Whisper-tiny', url: 'https://huggingface.co/openai/whisper-tiny', build: 'ONNX build: Xenova' },
+  },
+  ocr: {
+    title: 'Read text from images (OCR)',
+    job: 'Extract the printed text from a photo or scan. Best with clear printed English text.',
+    models: [
+      { id: 'Xenova/trocr-small-printed', label: 'TrOCR-small-printed · 61 MB', size: '61 MB' },
+    ],
+    task: 'image-to-text',
+    source: { label: 'Microsoft · TrOCR-small-printed', url: 'https://huggingface.co/microsoft/trocr-small-printed', build: 'ONNX build: Xenova' },
+  },
+  translate: {
+    title: 'Translation',
+    job: 'Translate between English, Arabic and French — on your device, offline after the first download.',
+    models: [
+      { id: 'Xenova/opus-mt-en-ar', label: 'English → Arabic · 106 MB', size: '106 MB' },
+      { id: 'Xenova/opus-mt-ar-en', label: 'Arabic → English · 106 MB', size: '106 MB' },
+      { id: 'Xenova/opus-mt-ar-fr', label: 'Arabic → French · ~106 MB', size: '106 MB' },
+    ],
+    task: 'translation',
+    pickerLabel: 'Direction',
+    source: { label: 'University of Helsinki · OPUS-MT', url: 'https://huggingface.co/Helsinki-NLP/opus-mt-en-ar', build: 'ONNX build: Xenova' },
   },
 };
 
-const state = {}; // key -> { pipe, modelId, status: 'idle'|'loading'|'ready'|'error' }
+const AGENT_KEYS = ['sim', 'sentiment', 'image', 'chat', 'stt', 'ocr', 'translate'];
+const state = {}; // key -> { pipe, modelId, status: 'idle'|'loading'|'ready'|'error', device?, history? }
 
 function el(html) { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; }
+function escapeHtml(s) { return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 function cosine(a, b) {
   let dot = 0, na = 0, nb = 0;
   for (let i = 0; i < a.length; i++) { dot += a[i] * b[i]; na += a[i] * a[i]; nb += b[i] * b[i]; }
@@ -72,6 +119,22 @@ async function loadLibrary(statusEl) {
   throw new Error('Could not load the AI runtime (esm.sh / jsDelivr). Check the connection and try again.');
 }
 
+async function loadChatModel(statusEl, onProgress) {
+  // WebGPU first (fast, ~260 MB), WASM fallback (slow, ~369 MB).
+  const { pipeline } = TF;
+  const modelId = AGENTS.chat.models[0].id;
+  try {
+    const pipe = await pipeline('text-generation', modelId, { device: 'webgpu', dtype: 'q4f16', progress_callback: onProgress });
+    state.chat.device = 'webgpu';
+    return pipe;
+  } catch (e) {
+    statusEl.textContent = 'WebGPU is not available here — loading the slower CPU version…';
+    const pipe = await pipeline('text-generation', modelId, { device: 'wasm', dtype: 'q4', progress_callback: onProgress });
+    state.chat.device = 'wasm';
+    return pipe;
+  }
+}
+
 async function loadModel(key, statusEl, barEl) {
   const agent = AGENTS[key];
   const select = document.querySelector('#' + key + '-model');
@@ -92,7 +155,11 @@ async function loadModel(key, statusEl, barEl) {
     }
   };
   try {
-    st.pipe = await pipeline(agent.task, modelId, { dtype: 'q8', progress_callback: onProgress });
+    if (key === 'chat') {
+      st.pipe = await loadChatModel(statusEl, onProgress);
+    } else {
+      st.pipe = await pipeline(agent.task, modelId, { dtype: 'q8', progress_callback: onProgress });
+    }
   } catch (e) {
     st.status = 'error'; barEl.classList.add('hide');
     statusEl.textContent = 'Could not download this model. Check the connection and try again.';
@@ -100,7 +167,9 @@ async function loadModel(key, statusEl, barEl) {
     throw e;
   }
   st.status = 'ready'; barEl.value = 100;
-  statusEl.textContent = 'Ready — ' + modelId + ' is on this device.';
+  let readyMsg = 'Ready — ' + modelId + ' is on this device.';
+  if (key === 'chat') readyMsg += st.device === 'webgpu' ? ' Running on WebGPU (fast).' : ' Running on CPU — expect a few words per second.';
+  statusEl.textContent = readyMsg;
   statusEl.className = 'status success';
   return st.pipe;
 }
@@ -116,6 +185,7 @@ async function removeModel(key, statusEl, barEl) {
   const st = state[key] || {};
   if (st.pipe) { try { await st.pipe.dispose?.(); } catch (_) {} st.pipe = null; }
   st.status = 'idle'; st.modelId = null;
+  if (key === 'chat') { st.history = []; const log = document.querySelector('#chat-log'); if (log) log.innerHTML = ''; }
   // Best-effort cache clear: Transformers.js keeps model files in Cache Storage.
   try {
     const names = await caches.keys();
@@ -136,7 +206,7 @@ function agentHTML(key) {
   const a = AGENTS[key];
   const modelOptions = a.models.map((m, i) => `<option value="${m.id}"${i === 0 ? ' selected' : ''}>${m.label}</option>`).join('');
   const modelPicker = a.models.length > 1
-    ? `<div class="field"><label for="${key}-model">Model</label><select id="${key}-model">${modelOptions}</select></div>` : '';
+    ? `<div class="field"><label for="${key}-model">${a.pickerLabel || 'Model'}</label><select id="${key}-model">${modelOptions}</select></div>` : '';
   let tryHTML = '';
   if (key === 'sim') {
     tryHTML = `<div class="field"><label for="sim-a">First text</label><textarea id="sim-a" rows="3" placeholder="The cat sits on the mat"></textarea></div>
@@ -147,14 +217,34 @@ function agentHTML(key) {
     tryHTML = `<div class="field"><label for="sent-text">Text</label><textarea id="sent-text" rows="3" placeholder="I loved this — simple, fast and exactly what I needed."></textarea></div>
     <div class="actions"><button id="sent-run">Analyse sentiment</button></div>
     <div id="sent-result" class="result hide"></div>`;
-  } else {
+  } else if (key === 'image') {
     tryHTML = `<div class="row"><div class="field"><label for="img-a">First image</label><input id="img-a" type="file" accept="image/*"/></div><div class="field"><label for="img-b">Second image</label><input id="img-b" type="file" accept="image/*"/></div></div>
     <div class="actions"><button id="img-run">Compare images</button></div>
     <div id="img-result" class="result hide"></div>`;
+  } else if (key === 'chat') {
+    tryHTML = `<div id="chat-log" class="chat-log"></div>
+    <div class="chat-row"><input id="chat-input" type="text" placeholder="Ask something short…" autocomplete="off"/><button id="chat-send">Send</button></div>
+    <div class="actions"><button id="chat-clear" class="button secondary">Clear chat</button></div>`;
+  } else if (key === 'stt') {
+    tryHTML = `<div class="field"><label for="stt-file">Audio file</label><input id="stt-file" type="file" accept="audio/*"/></div>
+    <div class="actions"><button id="stt-run">Transcribe file</button><button id="stt-record" class="button secondary">● Record</button></div>
+    <div id="stt-result" class="result hide"></div>
+    <p class="muted small">Whisper-tiny is multilingual (Arabic included) but tiny — expect rough transcripts, especially with noise or accents.</p>`;
+  } else if (key === 'ocr') {
+    tryHTML = `<div class="field"><label for="ocr-file">Image with printed text</label><input id="ocr-file" type="file" accept="image/*"/></div>
+    <div class="actions"><button id="ocr-run">Read text</button></div>
+    <div id="ocr-result" class="result hide"></div>
+    <p class="muted small">TrOCR reads printed English text best — handwriting and Arabic are not its job.</p>`;
+  } else if (key === 'translate') {
+    tryHTML = `<div class="field"><label for="tr-text">Text to translate</label><textarea id="tr-text" rows="3" placeholder="Hello, how are you?"></textarea></div>
+    <div class="actions"><button id="tr-run">Translate</button></div>
+    <div id="tr-result" class="result hide"></div>
+    <p class="muted small">OPUS-MT translates one direction per model — switch direction above to change it. Idioms and names can come out wrong.</p>`;
   }
   return `<section class="agent" data-agent="${key}">
     <div class="agent-head"><div><h3>${a.title}</h3><p class="muted">${a.job}</p></div><span class="badge">${a.models[0].size}</span></div>
     <p class="muted small">Model: <code>${a.models[0].id}</code>${a.models.length > 1 ? ' — pick below' : ''} · runs on your device · nothing is uploaded</p>
+    <p class="muted small">Source: <a href="${a.source.url}" target="_blank" rel="noopener">${a.source.label}</a> · ${a.source.build}</p>
     ${modelPicker}
     <div class="actions"><button id="${key}-download">Download model</button><button id="${key}-remove" class="button secondary hide">Remove</button></div>
     <progress id="${key}-progress" max="100" value="0" class="hide" aria-label="Model download progress"></progress>
@@ -164,10 +254,10 @@ function agentHTML(key) {
 }
 
 const gpuNote = ('gpu' in navigator)
-  ? 'WebGPU is available on this device — these small models run on the CPU (WASM) here, which is fast enough for one-job tasks.'
-  : 'WebGPU was not detected on this device, so the models run on the CPU (WASM). Small task models stay fast; a chat model would crawl here.';
-app.innerHTML = `<p class="hint">${gpuNote} Each model downloads once (tens of MB) and stays cached in your browser — after that it works offline. Remove a model anytime to free the space.</p>` +
-  ['sim', 'sentiment', 'image'].map(agentHTML).join('');
+  ? 'WebGPU is available on this device — the small chat model can use your GPU and feels fast; the other agents run on the CPU (WASM), which is fast enough for one-job tasks.'
+  : 'WebGPU was not detected on this device, so everything runs on the CPU (WASM). The one-job agents stay fast, but the small chat model will be slow — a few words per second.';
+app.innerHTML = `<p class="hint">${gpuNote} Each model downloads once and stays cached in your browser — after that it works offline. Remove a model anytime to free the space. Sources are linked on every card: the models come from their original authors on Hugging Face.</p>` +
+  AGENT_KEYS.map(agentHTML).join('');
 
 async function withPipe(key, fn) {
   const statusEl = document.querySelector('#' + key + '-status');
@@ -184,7 +274,7 @@ async function withPipe(key, fn) {
   }
 }
 
-for (const key of ['sim', 'sentiment', 'image']) {
+for (const key of AGENT_KEYS) {
   document.querySelector('#' + key + '-download').onclick = () => withPipe(key, async () => {});
   document.querySelector('#' + key + '-remove').onclick = () => removeModel(key, document.querySelector('#' + key + '-status'), document.querySelector('#' + key + '-progress'));
   const sel = document.querySelector('#' + key + '-model');
@@ -229,4 +319,139 @@ document.querySelector('#img-run').onclick = () => withPipe('image', async (pipe
   const vb = toVector(await pipe(await loadImage(fb), { pooling: 'mean', normalize: true }));
   const s = cosine(va, vb);
   res.innerHTML = `Similarity: <strong>${pct(s)}%</strong> — ${s > 0.75 ? 'very similar photos' : s > 0.5 ? 'similar subject or scene' : s > 0.25 ? 'only loosely similar' : 'different photos'}.`;
+});
+
+// --- Small chat ---
+const CHAT_SYSTEM = 'You are a small, helpful assistant running entirely in the browser. Keep answers short — a few sentences at most.';
+function chatBubble(role, text) {
+  const d = document.createElement('div');
+  d.className = 'chat-msg ' + (role === 'user' ? 'chat-user' : 'chat-assistant');
+  d.textContent = text;
+  return d;
+}
+async function runChat() {
+  const input = document.querySelector('#chat-input');
+  const text = input.value.trim();
+  if (!text) return;
+  const log = document.querySelector('#chat-log');
+  const hist = (state.chat.history = state.chat.history || []);
+  hist.push({ role: 'user', content: text });
+  input.value = '';
+  log.appendChild(chatBubble('user', text));
+  const bubble = chatBubble('assistant', '');
+  log.appendChild(bubble);
+  log.scrollTop = log.scrollHeight;
+  const sendBtn = document.querySelector('#chat-send');
+  sendBtn.disabled = true;
+  await withPipe('chat', async (pipe) => {
+    const messages = [{ role: 'system', content: CHAT_SYSTEM }, ...hist];
+    let streamed = '';
+    let streamer = null;
+    try {
+      if (TF.TextStreamer && pipe.tokenizer) {
+        streamer = new TF.TextStreamer(pipe.tokenizer, {
+          skip_prompt: true,
+          callback_function: (t) => { streamed += t; bubble.textContent = streamed; log.scrollTop = log.scrollHeight; },
+        });
+      }
+    } catch (_) { streamer = null; }
+    const out = await pipe(messages, { max_new_tokens: 150, temperature: 0.7, do_sample: true, top_p: 0.9, ...(streamer ? { streamer } : {}) });
+    let reply = streamed;
+    if (!reply) {
+      // Non-streaming fallback: last assistant message from the returned chat.
+      try {
+        const arr = Array.isArray(out) ? out : [out];
+        const last = arr[arr.length - 1];
+        reply = (last && (last.content || last.generated_text)) || '';
+      } catch (_) { reply = ''; }
+    }
+    if (!reply) reply = '(The model returned an empty reply — try rephrasing.)';
+    bubble.textContent = reply;
+    hist.push({ role: 'assistant', content: reply });
+    log.scrollTop = log.scrollHeight;
+  });
+  if (!bubble.textContent) bubble.textContent = '(Something went wrong — check the status above and try again.)';
+  sendBtn.disabled = false;
+}
+document.querySelector('#chat-send').onclick = runChat;
+document.querySelector('#chat-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') runChat(); });
+document.querySelector('#chat-clear').onclick = () => {
+  state.chat.history = [];
+  document.querySelector('#chat-log').innerHTML = '';
+};
+
+// --- Speech to text ---
+async function decodeTo16k(blob) {
+  const buf = await blob.arrayBuffer();
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  try {
+    const decoded = await ctx.decodeAudioData(buf);
+    const offline = new OfflineAudioContext(1, Math.ceil(decoded.duration * 16000), 16000);
+    const src = offline.createBufferSource();
+    src.buffer = decoded;
+    src.connect(offline.destination);
+    src.start(0);
+    const rendered = await offline.startRendering();
+    return rendered.getChannelData(0);
+  } finally { try { await ctx.close(); } catch (_) {} }
+}
+async function transcribeAudio(blob) {
+  const res = document.querySelector('#stt-result');
+  await withPipe('stt', async (pipe) => {
+    res.classList.remove('hide'); res.textContent = 'Transcribing…';
+    const audio = await decodeTo16k(blob);
+    const out = await pipe(audio);
+    const text = (out && out.text ? out.text : '').trim();
+    res.textContent = text ? 'Transcript: ' + text : '(No speech detected — try a clearer recording.)';
+  });
+}
+document.querySelector('#stt-run').onclick = () => {
+  const f = document.querySelector('#stt-file').files[0];
+  const res = document.querySelector('#stt-result');
+  if (!f) { res.classList.remove('hide'); res.textContent = 'Choose an audio file first, or press Record.'; return; }
+  transcribeAudio(f);
+};
+let mediaRecorder = null, recordChunks = [];
+document.querySelector('#stt-record').onclick = async () => {
+  const btn = document.querySelector('#stt-record');
+  if (mediaRecorder && mediaRecorder.state === 'recording') { mediaRecorder.stop(); return; }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    recordChunks = [];
+    mediaRecorder = new MediaRecorder(stream);
+    mediaRecorder.ondataavailable = (e) => { if (e.data.size) recordChunks.push(e.data); };
+    mediaRecorder.onstop = () => {
+      stream.getTracks().forEach((t) => t.stop());
+      btn.textContent = '● Record'; btn.classList.remove('recording');
+      const blob = new Blob(recordChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+      if (blob.size) transcribeAudio(blob);
+    };
+    mediaRecorder.start();
+    btn.textContent = '■ Stop recording'; btn.classList.add('recording');
+  } catch (_) {
+    const res = document.querySelector('#stt-result');
+    res.classList.remove('hide'); res.textContent = 'Microphone access was denied or is unavailable — upload an audio file instead.';
+  }
+};
+
+// --- OCR ---
+document.querySelector('#ocr-run').onclick = () => withPipe('ocr', async (pipe) => {
+  const f = document.querySelector('#ocr-file').files[0];
+  const res = document.querySelector('#ocr-result');
+  if (!f) { res.classList.remove('hide'); res.textContent = 'Choose an image first.'; return; }
+  res.classList.remove('hide'); res.textContent = 'Reading…';
+  const out = await pipe(await loadImage(f));
+  const text = (out && out[0] && out[0].generated_text ? out[0].generated_text : '').trim();
+  res.innerHTML = text ? '<strong>Text found:</strong><br>' + escapeHtml(text) : '(No text found in this image — TrOCR reads printed English text best.)';
+});
+
+// --- Translation ---
+document.querySelector('#tr-run').onclick = () => withPipe('translate', async (pipe) => {
+  const text = document.querySelector('#tr-text').value.trim();
+  const res = document.querySelector('#tr-result');
+  if (!text) { res.classList.remove('hide'); res.textContent = 'Write some text first.'; return; }
+  res.classList.remove('hide'); res.textContent = 'Translating…';
+  const out = await pipe(text);
+  const translated = (out && out[0] && out[0].translation_text ? out[0].translation_text : '').trim();
+  res.innerHTML = translated ? '<strong>Translation:</strong><br>' + escapeHtml(translated) : '(No translation returned — try a shorter sentence.)';
 });
