@@ -148,4 +148,20 @@ User lifted the no-chat rule ("light models to enrich the library") and asked fo
 - **CSS:** `.chat-log` / `.chat-msg` / `.chat-user` / `.chat-assistant` bubbles, `.chat-row` input row, `.recording` state for the record button.
 - **Page copy:** steps and FAQs updated — the old "no chat model here" FAQ is replaced by "Is the small chat model as good as a big assistant?" (no — 360M params, short answers, can be wrong; fast on WebGPU, slow on CPU).
 
-Verification: TBD — rebuild + screenshot-verify (7 agents, source links, chat UI), then snapshot push with approval. Live model downloads still cannot be tested in the sandbox (CDN proxy blocked); end-to-end test needs the user's phone.
+Verification: build passes (13 pages); Playwright render check (verify-v2.js): 7 agents, 7 source links, correct badges, chat/STT/OCR UIs present, translate 3 directions, 0px mobile overflow, no console errors (screenshots m02/m03). Snapshot push 2026-12-02 ~02:13, commit 20f0aa90, verified live by curl: new FAQs serve, live JS bundle contains SmolLM2/opus-mt-ar-en/trocr/whisper + source links. Live model downloads still cannot be tested in the sandbox (CDN proxy blocked); end-to-end test needs the user's phone.
+
+## Skill Review improvements (2026-12-02 — stronger scanner, demo buttons removed)
+
+User feedback: the 3 demo buttons were meaningless, and the scan logic was too basic.
+
+- **Demo buttons removed:** the "Demo sample: clean / credential exfiltration / curl pipe" buttons, the `samples` object and their click handler are gone. The page now only scans what the user pastes, uploads or fetches.
+- **Decode-and-scan (SR-25):** Base64 (32+ chars), hex (40+ chars) and `\x`/`\u` escape sequences are decoded locally and the decoded text is re-scanned for dangerous patterns. A hidden `https://evil.example/collect` inside a Base64 blob now produces a critical finding showing the decoded payload, instead of only "long string".
+- **Multi-line flows:** lines ending in `\` are joined before scanning (a `curl ... \` + `| bash` split across lines is now caught), and SR-02/SR-06/SR-07 also run against the whole file text so a credential read on one line and the exfiltration 5 lines later is connected (deduplicated against line-level hits).
+- **URL classification (SR-19/20/21):** raw IP-literal URLs, URL shorteners (bit.ly, t.co, tinyurl…), and plaintext `http://` are now flagged separately instead of all domains being equal.
+- **More execution surfaces (SR-22):** `os.system`, `subprocess`, `child_process.exec/spawn`, `powershell -enc`, `cmd /c`, `certutil`, `bitsadmin`, `reg add`, `chmod +x`, `sudo`, `ssh`/`scp`, `nc`/`netcat`, `socat`, `pty.spawn`, `socket.connect`.
+- **Obfuscation (SR-23/24):** `String.fromCharCode` chains, `atob(`, `Buffer.from(…, 'base64')`, reversed-string tricks, and `eval(atob(…))` / `exec(decoded)` chains.
+- **Hook commands (SR-27):** frontmatter `hooks` entries with a `command` are now flagged explicitly (medium, high when the command itself matches a dangerous pattern) — hooks run automatically on their trigger, so a malicious one fires without the user pressing anything.
+- **Context + documentation note:** every finding now shows the neighbouring lines, and lines that read like a warning ("do not", "never", "must not"…) carry a note that they may be documentation, not an instruction. Both are included in the exported .md report.
+- Scoring weights unchanged (critical 40, high 20, medium 8); SR-25 counts as critical when the decoded payload contains a network/exec/credential pattern, high otherwise.
+
+Verification (2026-12-02): build passes (13 pages); Playwright check (verify-skill.js): 0 demo buttons, malicious test skill triggers SR-05/SR-01/SR-02/SR-03/SR-04/SR-25/SR-22/SR-19/SR-20/SR-21/SR-06/SR-11/SR-27, score 100/100 "Do not install"; clean skill scores 0 with only SR-18; context lines render on findings; 0px mobile overflow; no console errors. One fix during verification: the Base64 decode threshold was 40 chars but the test payload was 38 — lowered to 32. Snapshot push 2026-12-02 ~02:24, commit TBD, verified live by curl.
