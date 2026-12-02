@@ -1,6 +1,6 @@
 const app = document.querySelector('#tool-app');
 app.innerHTML = `
-  <div class="file-drop"><label for="files">Choose one or more images</label><input id="files" type="file" accept="image/*" multiple/><p class="hint">JPG, PNG or WebP · up to 25 MB each</p></div>
+  <div class="file-drop" id="drop"><label for="files"><span class="drop-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0 4 4m-4-4-4 4"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></span><span class="drop-title">Choose one or more images or drop them here</span><span class="hint">JPG, PNG or WebP · up to 25 MB each</span><input id="files" type="file" accept="image/*" multiple/></label></div>
   <div class="field"><label for="size">Page size</label><select id="size"><option value="a4">A4</option><option value="letter">Letter</option><option value="fit">Fit to image</option></select></div>
   <ol id="list"></ol><p id="status" class="status" role="status"></p><div class="actions"><button id="make" disabled>Create PDF</button><a id="download" class="button hide">Download PDF</a></div>`;
 const $ = (selector) => document.querySelector(selector);
@@ -65,3 +65,5 @@ $('#make').onclick = async () => {
     status.textContent = 'Could not create the PDF. Try fewer or smaller images.'; status.className = 'status error';
   }
 };
+
+const drop=$('#drop');['dragenter','dragover'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.add('is-dragover')}));drop.addEventListener('dragleave',ev=>{if(!drop.contains(ev.relatedTarget))drop.classList.remove('is-dragover')});drop.addEventListener('drop',ev=>{ev.preventDefault();drop.classList.remove('is-dragover');const fs=ev.dataTransfer.files;if(fs.length){input.files=fs;input.dispatchEvent(new Event('change',{bubbles:true}))}});

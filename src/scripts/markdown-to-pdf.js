@@ -3,7 +3,7 @@ marked.setOptions({ gfm: true, breaks: true });
 const app = document.querySelector('#tool-app');
 app.innerHTML = `
   <div class="field"><label for="md">Markdown</label><textarea id="md" rows="10" placeholder="# My document&#10;&#10;Write or paste **Markdown** here. The preview updates as you type."></textarea></div>
-  <div class="file-drop"><label for="file">Or open a .md file</label><input id="file" type="file" accept=".md,.markdown,.txt,text/markdown,text/plain"/><p class="hint">The file is read in your browser — nothing is uploaded.</p></div>
+  <div class="file-drop" id="drop"><label for="file"><span class="drop-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0 4 4m-4-4-4 4"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></span><span class="drop-title">Or open a .md file</span><span class="hint">The file is read in your browser — nothing is uploaded.</span><input id="file" type="file" accept=".md,.markdown,.txt,text/markdown,text/plain"/></label></div>
   <p id="stats" class="status" role="status"></p>
   <div class="actions"><button id="print">Save as PDF</button><button id="html" class="button secondary" disabled>Download HTML</button><button id="clear" class="button secondary">Clear</button></div>
   <p class="hint">Save as PDF opens your browser's print dialog — choose “Save as PDF” as the destination. The PDF keeps real, selectable text.</p>
@@ -50,3 +50,5 @@ htmlBtn.onclick = () => {
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 };
 render();
+
+const drop=$('#drop');['dragenter','dragover'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.add('is-dragover')}));drop.addEventListener('dragleave',ev=>{if(!drop.contains(ev.relatedTarget))drop.classList.remove('is-dragover')});drop.addEventListener('drop',ev=>{ev.preventDefault();drop.classList.remove('is-dragover');const fs=ev.dataTransfer.files;if(fs.length){file.files=fs;file.dispatchEvent(new Event('change',{bubbles:true}))}});

@@ -10,7 +10,7 @@ const {title,description,guide,steps,faqs=[]}=Astro.props;
       <p class="promise">A focused tool for one simple task. <strong>Private, free, and ready when you are.</strong></p>
     </div>
     <div class="toolbox"><slot/></div>
-    <section class="guide"><span class="eyebrow">A QUICK GUIDE</span><h2>How to use {title}</h2>{steps ? <ol class="steps">{steps.map(s=><li>{s}</li>)}</ol> : <p>{guide}</p>}</section>
-    <section class="faq-section"><span class="eyebrow">GOOD TO KNOW</span><h2>Frequently asked questions</h2>{faqs.map(f=><div class="faq"><h3>{f.q}</h3><p>{f.a}</p></div>)}</section>
+    <section class="guide"><h2>How to use {title}</h2>{steps ? <ol class="steps">{steps.map(s=><li>{s}</li>)}</ol> : <p>{guide}</p>}</section>
+    <section class="faq-section"><h2>Frequently asked questions</h2>{faqs.map(f=><details class="faq"><summary><span class="faq-q">{f.q}</span><span class="faq-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary><p>{f.a}</p></details>)}</section>
   </article>
 </BaseLayout>

@@ -1,10 +1,9 @@
 const app = document.querySelector('#tool-app');
 app.innerHTML = `
-  <div class="file-drop">
-    <label for="file">Choose an image</label>
-    <input id="file" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="file-hint">
-    <p id="file-hint" class="hint">JPG, PNG or WebP · up to 25 MB</p>
+  <div class="file-drop" id="drop">
+    <label for="file"><span class="drop-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0 4 4m-4-4-4 4"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></span><span class="drop-title">Choose an image or drop it here</span><span id="file-hint" class="hint">JPG, PNG or WebP · up to 25 MB</span><input id="file" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="file-hint"></label>
   </div>
+  <div class="file-row hide" id="filerow"><img alt=""><span class="file-row-name"></span><span class="file-row-size"></span><button type="button" class="file-row-change">Change</button></div>
   <p id="status" class="status" role="status" aria-live="polite"></p>
   <div class="toolbar">
     <label for="ratio">Crop ratio</label>
@@ -14,8 +13,9 @@ app.innerHTML = `
       <option value="1.3333333333">4:3</option>
       <option value="1.7777777778">16:9</option>
     </select>
-    <button id="reset" type="button" class="button secondary">Reset</button>
+    <button id="reset" type="button" class="button secondary hide">Reset</button>
   </div>
+  <div id="crop-empty" class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m5 17 5-5 3 3 2-2 4 4"/></svg><p>Choose an image to start cropping</p></div>
   <canvas id="canvas" class="preview" tabindex="0" role="img" aria-label="Image crop selection. Use pointer or touch to move and resize the selection. Use arrow keys to move; Shift plus arrow keys to resize." style="display:none;max-height:420px;touch-action:none;cursor:crosshair"></canvas>
   <p class="hint">Drag across the photo to select a crop area. Drag inside the selection to move it, or drag a visible handle to resize. Keyboard: focus the preview and use arrow keys to move; hold Shift with an arrow key to resize.</p>
   <button id="save" type="button" disabled>Download crop</button>
@@ -329,6 +329,7 @@ fileInput.addEventListener('change', async () => {
     announce('This image is larger than 25 MB. Choose a smaller file.');
     return;
   }
+  const thumbUrl = URL.createObjectURL(file);
 
   announce('Loading image…');
   try {
@@ -349,6 +350,14 @@ fileInput.addEventListener('change', async () => {
     canvas.width = Math.max(1, Math.round(sourceWidth * scale));
     canvas.height = Math.max(1, Math.round(sourceHeight * scale));
     canvas.style.display = '';
+    $('#crop-empty').classList.add('hide');
+    const row = $('#filerow');
+    row.querySelector('img').src = thumbUrl;
+    row.querySelector('.file-row-name').textContent = file.name;
+    row.querySelector('.file-row-size').textContent = (file.size / 1024).toFixed(0) + ' KB';
+    row.classList.remove('hide');
+    $('#drop').classList.add('hide');
+    $('#reset').classList.remove('hide');
     selection = largestSelection();
     draw();
     saveButton.disabled = false;
@@ -381,3 +390,5 @@ saveButton.addEventListener('click', () => {
     announce('Cropped PNG downloaded. Your image stayed on this device.', true);
   }, 'image/png');
 });
+
+const drop=$('#drop');['dragenter','dragover'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.add('is-dragover')}));drop.addEventListener('dragleave',ev=>{if(!drop.contains(ev.relatedTarget))drop.classList.remove('is-dragover')});drop.addEventListener('drop',ev=>{ev.preventDefault();drop.classList.remove('is-dragover');const fs=ev.dataTransfer.files;if(fs.length){fileInput.files=fs;fileInput.dispatchEvent(new Event('change',{bubbles:true}))}});document.querySelector('.file-row-change').onclick=()=>fileInput.click();

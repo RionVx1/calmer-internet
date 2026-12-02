@@ -1,16 +1,26 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-const tools = [
-  ['Compress image','Make JPG, PNG and WebP files lighter without losing the details that matter.','/tools/compress-image/','image-down'],
-  ['Resize & convert','Set exact dimensions or switch image formats in seconds.','/tools/resize-image/','resize'],
-  ['Crop image','Find the right frame with freeform and ready-made ratios.','/tools/crop-image/','crop'],
-  ['Images to PDF','Turn a set of images into one clean, ordered PDF.','/tools/images-to-pdf/','file-pdf'],
-  ['Markdown to PDF','Paste Markdown and save it as a clean, printable PDF — headings, tables and code included.','/tools/markdown-to-pdf/','markdown'],
-  ['QR code generator','Create a QR for a link, text or your Wi-Fi network.','/tools/qr-code/','qr'],
-  ['Password & text','Generate secure passwords and tidy up everyday text.','/tools/password-generator/','lock'],
-  ['Video tools','Compress, trim, convert video or extract audio locally.','/tools/video/','video'],
-  ['Skill Review','Inspect AI skills for suspicious instructions and code.','/tools/skill-review/','shield'],
-  ['Micro Agents','Tiny AI models that run in your browser — chat, speech-to-text, OCR, translation and more.','/tools/micro-agents/','micro']
+const groups = [
+  ['Images', [
+    ['Compress image','Make JPG, PNG and WebP files lighter without losing the details that matter.','/tools/compress-image/','image-down',false],
+    ['Resize & convert','Set exact dimensions or switch image formats in seconds.','/tools/resize-image/','resize',false],
+    ['Crop image','Find the right frame with freeform and ready-made ratios.','/tools/crop-image/','crop',false]
+  ]],
+  ['Documents', [
+    ['Images to PDF','Turn a set of images into one clean, ordered PDF.','/tools/images-to-pdf/','file-pdf',false],
+    ['Markdown to PDF','Paste Markdown and save it as a clean, printable PDF — headings, tables and code included.','/tools/markdown-to-pdf/','markdown',true]
+  ]],
+  ['Text & security', [
+    ['QR code generator','Create a QR for a link, text or your Wi-Fi network.','/tools/qr-code/','qr',false],
+    ['Password & text','Generate secure passwords and tidy up everyday text.','/tools/password-generator/','lock',false]
+  ]],
+  ['Video', [
+    ['Video tools','Compress, trim, convert video or extract audio locally.','/tools/video/','video',false]
+  ]],
+  ['AI', [
+    ['Skill Review','Inspect AI skills for suspicious instructions and code.','/tools/skill-review/','shield',false],
+    ['Micro Agents','Tiny AI models that run in your browser — chat, speech-to-text, OCR, translation and more.','/tools/micro-agents/','micro',true]
+  ]]
 ];
 const icons = {
 'image-down': '<rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m5 17 5-5 3 3 2-2 4 4M22 13v7m-3-3 3 3 3-3"/>',
@@ -31,19 +41,37 @@ const icons = {
     <span class="eyebrow"><span class="eyebrow-dot"></span> YOUR EVERYDAY TOOLKIT</span>
     <h1>Get it done.<br/><em>Keep it simple.</em></h1>
     <p>Thoughtful tools for the little things. Resize an image, make a PDF, create a QR code — all without sending your files away.</p>
-    <div class="hero-actions"><a class="button button-light" href="#tools">Explore all tools <span aria-hidden="true">↘</span></a><span class="hero-note"><span class="mini-shield">✓</span> Private by design</span></div>
-    <div class="hero-stats"><div><strong>10</strong><span>tools</span></div><div><strong>0</strong><span>uploads required</span></div><div><strong>100%</strong><span>in your browser</span></div></div>
+    <div class="hero-actions"><a class="button button-light" href="#tools">Explore all tools</a></div>
+    <p class="hero-trust"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m8 12.5 2.5 2.5L16 9.5"/></svg>No uploads. No account. Runs in your browser.</p>
   </div>
-  <div class="hero-art"><img src="/toolkit-hero.webp" alt="A visual overview of image, document, QR and video tools" width="1536" height="1024"/></div>
-  <div class="hero-orbit" aria-hidden="true"></div>
+  <div class="hero-visual" aria-hidden="true">
+    <div class="hero-card hero-card-qr">
+      <svg viewBox="0 0 21 21" fill="#172d27"><path d="M0 0h1v1H0z M1 0h1v1H1z M2 0h1v1H2z M3 0h1v1H3z M4 0h1v1H4z M5 0h1v1H5z M6 0h1v1H6z M8 0h1v1H8z M9 0h1v1H9z M11 0h1v1H11z M14 0h1v1H14z M15 0h1v1H15z M16 0h1v1H16z M17 0h1v1H17z M18 0h1v1H18z M19 0h1v1H19z M20 0h1v1H20z M0 1h1v1H0z M6 1h1v1H6z M9 1h1v1H9z M11 1h1v1H11z M12 1h1v1H12z M14 1h1v1H14z M20 1h1v1H20z M0 2h1v1H0z M2 2h1v1H2z M3 2h1v1H3z M4 2h1v1H4z M6 2h1v1H6z M8 2h1v1H8z M9 2h1v1H9z M10 2h1v1H10z M11 2h1v1H11z M14 2h1v1H14z M16 2h1v1H16z M17 2h1v1H17z M18 2h1v1H18z M20 2h1v1H20z M0 3h1v1H0z M2 3h1v1H2z M3 3h1v1H3z M4 3h1v1H4z M6 3h1v1H6z M8 3h1v1H8z M9 3h1v1H9z M10 3h1v1H10z M12 3h1v1H12z M14 3h1v1H14z M16 3h1v1H16z M17 3h1v1H17z M18 3h1v1H18z M20 3h1v1H20z M0 4h1v1H0z M2 4h1v1H2z M3 4h1v1H3z M4 4h1v1H4z M6 4h1v1H6z M8 4h1v1H8z M11 4h1v1H11z M14 4h1v1H14z M16 4h1v1H16z M17 4h1v1H17z M18 4h1v1H18z M20 4h1v1H20z M0 5h1v1H0z M6 5h1v1H6z M8 5h1v1H8z M9 5h1v1H9z M12 5h1v1H12z M14 5h1v1H14z M20 5h1v1H20z M0 6h1v1H0z M1 6h1v1H1z M2 6h1v1H2z M3 6h1v1H3z M4 6h1v1H4z M5 6h1v1H5z M6 6h1v1H6z M8 6h1v1H8z M9 6h1v1H9z M11 6h1v1H11z M12 6h1v1H12z M14 6h1v1H14z M15 6h1v1H15z M16 6h1v1H16z M17 6h1v1H17z M18 6h1v1H18z M19 6h1v1H19z M20 6h1v1H20z M8 7h1v1H8z M10 7h1v1H10z M11 7h1v1H11z M12 7h1v1H12z M1 8h1v1H1z M2 8h1v1H2z M3 8h1v1H3z M8 8h1v1H8z M9 8h1v1H9z M10 8h1v1H10z M12 8h1v1H12z M16 8h1v1H16z M18 8h1v1H18z M0 9h1v1H0z M4 9h1v1H4z M5 9h1v1H5z M10 9h1v1H10z M11 9h1v1H11z M12 9h1v1H12z M13 9h1v1H13z M14 9h1v1H14z M15 9h1v1H15z M16 9h1v1H16z M17 9h1v1H17z M18 9h1v1H18z M20 9h1v1H20z M0 10h1v1H0z M1 10h1v1H1z M2 10h1v1H2z M4 10h1v1H4z M8 10h1v1H8z M11 10h1v1H11z M13 10h1v1H13z M15 10h1v1H15z M16 10h1v1H16z M20 10h1v1H20z M1 11h1v1H1z M2 11h1v1H2z M6 11h1v1H6z M9 11h1v1H9z M13 11h1v1H13z M15 11h1v1H15z M16 11h1v1H16z M17 11h1v1H17z M18 11h1v1H18z M1 12h1v1H1z M2 12h1v1H2z M5 12h1v1H5z M6 12h1v1H6z M8 12h1v1H8z M11 12h1v1H11z M13 12h1v1H13z M20 12h1v1H20z M8 13h1v1H8z M11 13h1v1H11z M15 13h1v1H15z M17 13h1v1H17z M20 13h1v1H20z M0 14h1v1H0z M1 14h1v1H1z M2 14h1v1H2z M3 14h1v1H3z M4 14h1v1H4z M5 14h1v1H5z M6 14h1v1H6z M8 14h1v1H8z M10 14h1v1H10z M11 14h1v1H11z M13 14h1v1H13z M14 14h1v1H14z M16 14h1v1H16z M19 14h1v1H19z M20 14h1v1H20z M0 15h1v1H0z M6 15h1v1H6z M9 15h1v1H9z M10 15h1v1H10z M12 15h1v1H12z M13 15h1v1H13z M15 15h1v1H15z M16 15h1v1H16z M18 15h1v1H18z M19 15h1v1H19z M0 16h1v1H0z M2 16h1v1H2z M3 16h1v1H3z M4 16h1v1H4z M6 16h1v1H6z M8 16h1v1H8z M13 16h1v1H13z M14 16h1v1H14z M16 16h1v1H16z M17 16h1v1H17z M19 16h1v1H19z M20 16h1v1H20z M0 17h1v1H0z M2 17h1v1H2z M3 17h1v1H3z M4 17h1v1H4z M6 17h1v1H6z M9 17h1v1H9z M10 17h1v1H10z M11 17h1v1H11z M13 17h1v1H13z M15 17h1v1H15z M18 17h1v1H18z M20 17h1v1H20z M0 18h1v1H0z M2 18h1v1H2z M3 18h1v1H3z M4 18h1v1H4z M6 18h1v1H6z M9 18h1v1H9z M10 18h1v1H10z M16 18h1v1H16z M17 18h1v1H17z M18 18h1v1H18z M0 19h1v1H0z M6 19h1v1H6z M10 19h1v1H10z M12 19h1v1H12z M19 19h1v1H19z M0 20h1v1H0z M1 20h1v1H1z M2 20h1v1H2z M3 20h1v1H3z M4 20h1v1H4z M5 20h1v1H5z M6 20h1v1H6z M10 20h1v1H10z M11 20h1v1H11z M14 20h1v1H14z M15 20h1v1H15z M16 20h1v1H16z M20 20h1v1H20z"/></svg>
+    </div>
+    <div class="hero-card hero-card-main">
+      <div class="hero-card-top"><span class="hero-dot"></span><span class="hero-dot"></span><span class="hero-dot"></span><span class="hero-card-title">Compress image</span></div>
+      <div class="hero-card-body">
+        <div class="hero-thumb"></div>
+        <div class="hero-file"><strong>holiday-photo.jpg</strong><span>2.4 MB → 612 KB</span></div>
+        <span class="hero-pill">−75%</span>
+      </div>
+      <div class="hero-card-foot"><span class="hero-dl">Download</span><span class="hero-meta">WebP · 4032 × 3024</span></div>
+    </div>
+  </div>
 </section>
 <section class="tools-section" id="tools">
-  <div class="section-heading"><div><span class="eyebrow">THE TOOLBOX</span><h2>What can we help you <em>make?</em></h2><p>Pick a task. Get a clean result. Move on.</p></div><span class="section-count">01 — 10</span></div>
-  <div class="tool-grid">{tools.map(([name,desc,url,icon],i)=><a class="tool-card" href={url}>
-    <span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={icons[icon]}></svg></span>
-    <span class="tool-card-copy"><span class="tool-card-title">{name}</span><span class="tool-card-desc">{desc}</span></span>
-    <span class="card-arrow" aria-hidden="true">↗</span>
-  </a>)}</div>
+  <div class="section-heading"><h2>What can we help you <em>make?</em></h2><p>Pick a task. Get a clean result. Move on.</p></div>
+  {groups.map(([label, items]) => (
+    <div class="tool-group">
+      <h3>{label}</h3>
+      <div class="tool-grid">{items.map(([name, desc, url, icon, isNew]) => (
+        <a class="tool-card" href={url}>
+          <span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={icons[icon]}></svg></span>
+          <span class="tool-card-copy"><span class="tool-card-title">{name}{isNew && <span class="tag-new">New</span>}</span><span class="tool-card-desc">{desc}</span></span>
+        </a>
+      ))}</div>
+    </div>
+  ))}
 </section>
-<section class="privacy-band"><div class="privacy-symbol"><svg viewBox="0 0 32 32" fill="none"><path d="M16 3 27 7v8c0 7-4.8 11.2-11 14-6.2-2.8-11-7-11-14V7z" stroke="currentColor" stroke-width="1.8"/><path d="m10 16 4 4 8-9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><span class="eyebrow">YOUR FILES, YOUR BUSINESS</span><h2>Private from the first click.</h2><p>Tools run directly in your browser. Your files stay on your device — no account, no upload queue, no fuss.</p></div><a href="/privacy/" class="text-link">How privacy works <span>↗</span></a></section>
+<section class="privacy-band"><div class="privacy-symbol"><svg viewBox="0 0 32 32" fill="none"><path d="M16 3 27 7v8c0 7-4.8 11.2-11 14-6.2-2.8-11-7-11-14V7z" stroke="currentColor" stroke-width="1.8"/><path d="m10 16 4 4 8-9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><h2>Private from the first click.</h2><p>Tools run directly in your browser. Your files stay on your device — no account, no upload queue, no fuss.</p></div><a href="/privacy/" class="text-link">How privacy works</a></section>
 </BaseLayout>

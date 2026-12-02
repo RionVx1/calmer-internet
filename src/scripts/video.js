@@ -1,11 +1,10 @@
 const app = document.querySelector('#tool-app');
 
 app.innerHTML = `
-  <section class="file-drop" aria-label="Choose a local video">
-    <label for="video">Choose a video file already on this device</label>
-    <input id="video" type="file" accept="video/*" />
-    <p class="hint">Local files only · maximum 100 MiB · about 2 minutes maximum</p>
+  <section class="file-drop" id="drop" aria-label="Choose a local video">
+    <label for="video"><span class="drop-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0 4 4m-4-4-4 4"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></span><span class="drop-title">Choose a video file already on this device</span><span class="hint">Local files only · maximum 100 MiB · about 2 minutes maximum</span><input id="video" type="file" accept="video/*" /></label>
   </section>
+  <div class="file-row hide" id="filerow"><span class="file-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="15" height="14" rx="2"/><path d="m18 10 5-3v10l-5-3z"/></svg></span><span class="file-row-name"></span><span class="file-row-size"></span><button type="button" class="file-row-change">Change</button></div>
   <p id="status" class="status" role="status" aria-live="polite"></p>
   <div class="field"><label for="operation">Operation</label>
     <select id="operation">
@@ -20,7 +19,7 @@ app.innerHTML = `
     <div class="field" id="quality-wrap"><label for="quality">Target resolution</label>
       <select id="quality"><option value="720">720p · higher quality</option><option value="480">480p · smaller</option></select>
     </div>
-    <div class="field" id="quality-value-wrap"><label for="quality-value">Compression quality <span id="quality-value-label">32</span>/42</label>
+    <div class="field" id="quality-value-wrap"><label for="quality-value">Compression quality <span id="quality-value-label" class="range-value">32/42</span></label>
       <input id="quality-value" type="range" min="16" max="42" value="32" />
       <p class="hint">Higher values preserve more detail; lower values make smaller files.</p>
     </div>
@@ -38,7 +37,7 @@ app.innerHTML = `
     </div>
   </div>
   <p id="capability" class="hint">Select a local video to check browser and codec support.</p>
-  <video id="preview" class="preview" controls playsinline></video>
+  <video id="preview" class="preview hide" controls playsinline></video>
   <div id="output-area" class="hide">
     <h3>Processed output</h3>
     <video id="output-video" class="preview hide" controls playsinline></video>
@@ -50,7 +49,7 @@ app.innerHTML = `
   <div class="toolbar">
     <button id="process" disabled>Process video</button>
     <button id="cancel" disabled>Cancel</button>
-    <button id="reset" type="button" class="button secondary">Start over</button>
+    <button id="reset" type="button" class="button secondary hide">Start over</button>
   </div>
   <p class="hint">Processing runs in this tab. Nothing is uploaded. Browser support and codec availability determine which actions can run.</p>
 `;
@@ -113,6 +112,7 @@ const clearOutput = () => {
 const cleanupInput = () => {
   preview.pause();
   preview.removeAttribute('src');
+  preview.classList.add('hide');
   if (state.inputUrl) URL.revokeObjectURL(state.inputUrl);
   state.inputUrl = null;
   state.file = null;
@@ -213,9 +213,16 @@ input.addEventListener('change', async () => {
     return;
   }
   state.file = file;
+  const row = $('#filerow');
+  row.querySelector('.file-row-name').textContent = file.name;
+  row.querySelector('.file-row-size').textContent = (file.size / 1024 / 1024).toFixed(1) + ' MB';
+  row.classList.remove('hide');
+  $('#drop').classList.add('hide');
+  $('#reset').classList.remove('hide');
   const fileToken = state.generation;
   state.inputUrl = URL.createObjectURL(file);
   preview.src = state.inputUrl;
+  preview.classList.remove('hide');
   preview.onloadedmetadata = async () => {
     state.duration = Number.isFinite(preview.duration) ? preview.duration : 0;
     if (!state.duration || !preview.videoWidth || !preview.videoHeight) {
@@ -263,10 +270,13 @@ for (const selector of ['#operation', '#quality', '#quality-value', '#format', '
     });
   }
 });
+const setRangeFill = () => { const r = $('#quality-value'); r.style.setProperty('--fill', ((r.value - r.min) / (r.max - r.min) * 100) + '%'); };
 $('#quality-value').addEventListener('input', () => {
-  $('#quality-value-label').textContent = $('#quality-value').value;
+  $('#quality-value-label').textContent = $('#quality-value').value + '/42';
+  setRangeFill();
   refreshControls();
 });
+setRangeFill();
 for (const selector of ['#start', '#end']) $(selector).addEventListener('input', () => {
   const start = Number($('#start').value);
   const end = Number($('#end').value);
@@ -577,6 +587,9 @@ $('#reset').addEventListener('click', () => {
   clearOutput();
   cleanupInput();
   input.value = '';
+  $('#filerow').classList.add('hide');
+  $('#drop').classList.remove('hide');
+  $('#reset').classList.add('hide');
   $('#start').value = '0';
   $('#end').value = '10';
   progress.value = 0;
@@ -590,3 +603,5 @@ if (!isWebCodecs) {
   capability.textContent = 'WebCodecs is unavailable. Use current Chrome or Edge; some actions may use the FFmpeg.wasm fallback if isolation and codecs are available.';
 }
 refreshControls();
+
+const drop=$('#drop');['dragenter','dragover'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.add('is-dragover')}));drop.addEventListener('dragleave',ev=>{if(!drop.contains(ev.relatedTarget))drop.classList.remove('is-dragover')});drop.addEventListener('drop',ev=>{ev.preventDefault();drop.classList.remove('is-dragover');const fs=ev.dataTransfer.files;if(fs.length){input.files=fs;input.dispatchEvent(new Event('change',{bubbles:true}))}});document.querySelector('.file-row-change').onclick=()=>input.click();
