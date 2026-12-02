@@ -50,7 +50,7 @@ app.innerHTML = `
   <div class="toolbar">
     <button id="process" disabled>Process video</button>
     <button id="cancel" disabled>Cancel</button>
-    <button id="reset" type="button">Start over</button>
+    <button id="reset" type="button" class="button secondary">Start over</button>
   </div>
   <p class="hint">Processing runs in this tab. Nothing is uploaded. Browser support and codec availability determine which actions can run.</p>
 `;

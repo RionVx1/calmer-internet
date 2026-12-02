@@ -2,7 +2,7 @@ const app = document.querySelector('#tool-app');
 app.innerHTML = `
   <div class="file-drop"><label for="files">Choose one or more images</label><input id="files" type="file" accept="image/*" multiple/><p class="hint">JPG, PNG or WebP · up to 25 MB each</p></div>
   <div class="field"><label for="size">Page size</label><select id="size"><option value="a4">A4</option><option value="letter">Letter</option><option value="fit">Fit to image</option></select></div>
-  <ol id="list"></ol><p id="status" class="status" role="status"></p><button id="make" disabled>Create PDF</button><a id="download" class="button hide">Download PDF</a>`;
+  <ol id="list"></ol><p id="status" class="status" role="status"></p><div class="actions"><button id="make" disabled>Create PDF</button><a id="download" class="button hide">Download PDF</a></div>`;
 const $ = (selector) => document.querySelector(selector);
 const input = $('#files');
 const list = $('#list');

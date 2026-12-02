@@ -14,7 +14,7 @@ app.innerHTML = `
       <option value="1.3333333333">4:3</option>
       <option value="1.7777777778">16:9</option>
     </select>
-    <button id="reset" type="button">Reset</button>
+    <button id="reset" type="button" class="button secondary">Reset</button>
   </div>
   <canvas id="canvas" class="preview" tabindex="0" role="img" aria-label="Image crop selection. Use pointer or touch to move and resize the selection. Use arrow keys to move; Shift plus arrow keys to resize." style="display:none;max-height:420px;touch-action:none;cursor:crosshair"></canvas>
   <p class="hint">Drag across the photo to select a crop area. Drag inside the selection to move it, or drag a visible handle to resize. Keyboard: focus the preview and use arrow keys to move; hold Shift with an arrow key to resize.</p>

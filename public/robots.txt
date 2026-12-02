@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://calmer-internet.example/sitemap-index.xml
+Sitemap: https://calmer-internet.vercel.app/sitemap-index.xml

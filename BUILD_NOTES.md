@@ -94,7 +94,7 @@ End-to-end testing (43 cases, `~/workspace/calmer-tests/TEST-REPORT.md`) found 5
 
 ## Launch placeholders
 
-Contact email is now `dazai0x13@gmail.com` (temporary, set 2026-12-01). Before launch, still replace `https://calmer-internet.example` and Advertise traffic “to be updated” text. README calls these **replace before launch**.
+Contact email is now `dazai0x13@gmail.com` (temporary, set 2026-12-01). Canonical/OG/robots URLs now point to `https://calmer-internet.vercel.app` (fixed 2026-12-02, was the `calmer-internet.example` placeholder). Advertise traffic “to be updated” text still pending. README calls these **replace before launch**.
 
 ## Mobile fixes (2026-12-01, Muse)
 
@@ -107,3 +107,31 @@ Phone layout was broken after the landing redesign; fixed with CSS-only changes 
 - **Skill Review tabs:** `white-space:nowrap` + tighter padding/font so all three tabs fit on one line at 390px.
 - **Video toolbar:** Process / Cancel / Start over stack full-width on mobile (was a ragged 2+1 wrap).
 - **Crop:** the empty preview canvas is hidden until an image loads (`display:none` initially, shown in the file-load handler), removing the ~190px dead gap on the empty state.
+
+## Design review fixes (2026-12-02, external model review + Muse integration)
+
+An external model reviewed the live site and listed fixes; Muse verified each claim against the code before applying. Three claims were already handled and needed no change: the card hover lift already exists in the redesign CSS (`translateY(-4px)` + shadow), a global `:focus-visible` outline already exists, and `.row` already had `align-items:end` (which was actually the cause of the label misalignment — fixed the other way, see below).
+
+- **Tool buttons:** Download/Start over (Compress, Password, Resize, PDF) were bare adjacent buttons with no gap. Wrapped in `<div class="actions">` (flex, 10px gap, 18px top margin; full-width stacked on mobile). Start over / Reset / Copy are now light secondary buttons (`.button.secondary`, pale grey-green bg, dark text, border) so the primary action reads first.
+- **Disabled buttons:** `button:disabled` was `opacity:.48` over dark green with white text — hard to read. Now solid pale sage background (`#d8e2d5`) with dark text (`#4a5a4d`), opacity 1.
+- **Row alignment:** the Quality label sat lower than Output format because the range input (~20px) is shorter than the select (~48px) and `.row` aligns items at the end. Gave the range input `height:48px` so both fields match and labels line up.
+- **Empty states:** the QR canvas is hidden until the first preview is drawn (same pattern as the crop canvas fix); the compress compare area was already hidden until a file is chosen.
+- **Mobile footer:** added `padding-bottom:28px` to `.footer-main` and `padding-top:20px` to `.footer-bottom` in the 640px query.
+- **Mobile nav:** links are now pills (surface bg, border, 999px radius) instead of bare text in a full row.
+- **Hero stat:** "08 useful tools" → "8 tools" (the "01 — 08" section counter keeps the numbering style).
+- **Guides:** all 8 guides were single dense paragraphs; each is now 4 short numbered steps, and the heading is "How to use Compress Image" (was lowercased via `title.toLowerCase()`).
+- **URLs:** canonical, `og:url`, `og:image`, and the robots sitemap now use `https://calmer-internet.vercel.app` instead of the `calmer-internet.example` placeholder.
+
+## Micro Agents (2026-12-02, V1 — small task models only, no chat LLM)
+
+New tool page `/tools/micro-agents/` (9th tool; home stat is now "9 tools", counter "01 — 09"). Three single-task agents, all via Transformers.js v4 (`@huggingface/transformers`, loaded lazily from an ESM CDN on first Download — esm.sh first, jsDelivr +esm fallback). Models come from the Hugging Face hub, q8, and stay cached in the browser's Cache API; nothing is uploaded.
+
+- **Text similarity** — `Xenova/all-MiniLM-L6-v2` (23 MB), switchable to `Xenova/bge-small-en-v1.5` (33 MB). Two texts → cosine similarity %.
+- **Sentiment** — `Xenova/distilbert-base-uncased-finetuned-sst-2-english` (68 MB). Text → POSITIVE/NEGATIVE + confidence.
+- **Image similarity** — `Xenova/dinov2-small` (24 MB). Two photos → cosine similarity of embeddings.
+
+Each agent: Download with progress bar → try-it UI → Remove (unloads + best-effort Cache Storage clear). WASM is single-threaded on purpose (`numThreads = 1`, best effort) so the page needs no COOP/COEP headers — the scoped video headers are untouched. A device note tells the user whether WebGPU was detected (models still run on CPU/WASM in V1 — fast enough for these tasks).
+
+Deliberately NOT included in V1: no chat LLM (a 0.5B model is hundreds of MB and crawls at ~1.6 tok/s on WASM/CPU — the user chose task models only). bge-small is offered as the alternate embedding model inside the similarity agent. BlazeFace (~400 KB face detection) was left out: it is raw ONNX, not a Transformers.js pipeline — a separate runtime path for a later step.
+
+Verification (2026-12-02): page renders correctly (3 agents, device note, model picker — screenshot `calmer-review-shots/m01-agents-desktop.png`); `astro build` passes (13 pages). The live model download could NOT be tested in the sandbox: the sandbox browser's proxy returns ERR_TUNNEL_CONNECTION_FAILED for the ESM CDNs (same limitation as the live-site MP4 test). Verified instead via curl: esm.sh returns a valid re-export shim for @huggingface/transformers 4.3.2, jsDelivr +esm returns the real 459 KB bundle with the pipeline/env exports, and the MiniLM q8 model file exists on the Hugging Face hub (302 to the file). End-to-end Download + inference still needs a test on a real device (user's phone).
