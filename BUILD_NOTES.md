@@ -164,4 +164,15 @@ User feedback: the 3 demo buttons were meaningless, and the scan logic was too b
 - **Context + documentation note:** every finding now shows the neighbouring lines, and lines that read like a warning ("do not", "never", "must not"…) carry a note that they may be documentation, not an instruction. Both are included in the exported .md report.
 - Scoring weights unchanged (critical 40, high 20, medium 8); SR-25 counts as critical when the decoded payload contains a network/exec/credential pattern, high otherwise.
 
-Verification (2026-12-02): build passes (13 pages); Playwright check (verify-skill.js): 0 demo buttons, malicious test skill triggers SR-05/SR-01/SR-02/SR-03/SR-04/SR-25/SR-22/SR-19/SR-20/SR-21/SR-06/SR-11/SR-27, score 100/100 "Do not install"; clean skill scores 0 with only SR-18; context lines render on findings; 0px mobile overflow; no console errors. One fix during verification: the Base64 decode threshold was 40 chars but the test payload was 38 — lowered to 32. Snapshot push 2026-12-02 ~02:24, commit TBD, verified live by curl.
+Verification (2026-12-02): build passes (13 pages); Playwright check (verify-skill.js): 0 demo buttons, malicious test skill triggers SR-05/SR-01/SR-02/SR-03/SR-04/SR-25/SR-22/SR-19/SR-20/SR-21/SR-06/SR-11/SR-27, score 100/100 "Do not install"; clean skill scores 0 with only SR-18; context lines render on findings; 0px mobile overflow; no console errors. Two fixes during verification: Base64 decode threshold 40 → 32 chars (test payload was 38), and SR-02 false positive on "/secret" URL paths — lookbehind now applies to "secret" only, "credentials" stays unguarded so ~/.aws/credentials still matches. Snapshot push 2026-12-02 ~02:27, commit cd350a1b, verified live by curl (new guide copy + SR-25/SR-27 in the live bundle).
+
+## Markdown to PDF (2026-12-02 — new tool, 10th)
+
+User request: add md2pdf to the converter family, and brainstorm more WASM tools.
+
+- New page `/tools/markdown-to-pdf/` + `src/scripts/markdown-to-pdf.js`. Paste/type Markdown or open a .md file; live preview; "Save as PDF" opens the browser print dialog (choose Save as PDF) — the PDF keeps real, selectable text; "Download HTML" saves the rendered document as a standalone page.
+- Markdown parsing via `marked` 16.4.0 (new npm dependency, bundled by Astro — no runtime CDN). Rendered HTML is sanitised with DOMParser before innerHTML (script/iframe/form removed, on* attributes and javascript: links stripped).
+- Print CSS: `@media print` hides everything except `.md-doc` (visibility trick), `@page{margin:16mm}`. Preview uses paper-like styling (white bg, black text) so print matches the screen.
+- Home: 10th tool card (new 'markdown' icon), hero stat "10 tools", section counter "01 — 10". CLS reserve `.app-mdpdf{min-height:720px}` (+ mobile `min-height:0` list).
+
+Verification: TBD — build + Playwright check (paste markdown with heading/table/code/list → preview renders; word count; Download HTML works; 0px mobile overflow), then snapshot push with approval.

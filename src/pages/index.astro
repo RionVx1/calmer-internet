@@ -5,6 +5,7 @@ const tools = [
   ['Resize & convert','Set exact dimensions or switch image formats in seconds.','/tools/resize-image/','resize'],
   ['Crop image','Find the right frame with freeform and ready-made ratios.','/tools/crop-image/','crop'],
   ['Images to PDF','Turn a set of images into one clean, ordered PDF.','/tools/images-to-pdf/','file-pdf'],
+  ['Markdown to PDF','Paste Markdown and save it as a clean, printable PDF — headings, tables and code included.','/tools/markdown-to-pdf/','markdown'],
   ['QR code generator','Create a QR for a link, text or your Wi-Fi network.','/tools/qr-code/','qr'],
   ['Password & text','Generate secure passwords and tidy up everyday text.','/tools/password-generator/','lock'],
   ['Video tools','Compress, trim, convert video or extract audio locally.','/tools/video/','video'],
@@ -20,7 +21,8 @@ const icons = {
 'lock': '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4v3"/>',
 'video': '<rect x="3" y="5" width="15" height="14" rx="2"/><path d="m18 10 5-3v10l-5-3zM10 9l4 3-4 3z"/>',
 'shield': '<path d="M12 3 20 6v6c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6z"/><path d="m8 12 3 3 5-6"/>',
-'micro': '<rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 12h.01M15 12h.01M9 16h6"/>'
+'micro': '<rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 12h.01M15 12h.01M9 16h6"/>',
+'markdown': '<path d="M7 3h7l5 5v13H7zM14 3v5h5M9 16l1.5-4 1.5 4 1.5-4 1.5 4"/>'
 };
 ---
 <BaseLayout title="Calmer Internet — Thoughtful tools for everyday tasks" description="A focused collection of free, private browser tools for images, documents, video and text.">
@@ -30,13 +32,13 @@ const icons = {
     <h1>Get it done.<br/><em>Keep it simple.</em></h1>
     <p>Thoughtful tools for the little things. Resize an image, make a PDF, create a QR code — all without sending your files away.</p>
     <div class="hero-actions"><a class="button button-light" href="#tools">Explore all tools <span aria-hidden="true">↘</span></a><span class="hero-note"><span class="mini-shield">✓</span> Private by design</span></div>
-    <div class="hero-stats"><div><strong>9</strong><span>tools</span></div><div><strong>0</strong><span>uploads required</span></div><div><strong>100%</strong><span>in your browser</span></div></div>
+    <div class="hero-stats"><div><strong>10</strong><span>tools</span></div><div><strong>0</strong><span>uploads required</span></div><div><strong>100%</strong><span>in your browser</span></div></div>
   </div>
   <div class="hero-art"><img src="/toolkit-hero.webp" alt="A visual overview of image, document, QR and video tools" width="1536" height="1024"/></div>
   <div class="hero-orbit" aria-hidden="true"></div>
 </section>
 <section class="tools-section" id="tools">
-  <div class="section-heading"><div><span class="eyebrow">THE TOOLBOX</span><h2>What can we help you <em>make?</em></h2><p>Pick a task. Get a clean result. Move on.</p></div><span class="section-count">01 — 09</span></div>
+  <div class="section-heading"><div><span class="eyebrow">THE TOOLBOX</span><h2>What can we help you <em>make?</em></h2><p>Pick a task. Get a clean result. Move on.</p></div><span class="section-count">01 — 10</span></div>
   <div class="tool-grid">{tools.map(([name,desc,url,icon],i)=><a class="tool-card" href={url}>
     <span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={icons[icon]}></svg></span>
     <span class="tool-card-copy"><span class="tool-card-title">{name}</span><span class="tool-card-desc">{desc}</span></span>
