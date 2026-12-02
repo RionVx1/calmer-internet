@@ -1,28 +1,66 @@
 # Calmer Internet
 
-A static, ad-free collection of browser-first tools. The visual system uses one signature accent, **calm evergreen (`#31685f`)**, against warm off-white. Astro generates static pages; interactive tools are vanilla browser JavaScript loaded per page. There is no application backend, account system, database, analytics, ad network, file-upload endpoint, or streaming downloader.
+**Free tools that run entirely in your browser. No uploads. No account. No tracking.**
 
-## Install, run, build, and preview
+🌐 Live site: **https://calmer-internet.vercel.app**
+
+Calmer Internet is a small collection of everyday utilities — compress an image, make a PDF, create a QR code, run a tiny AI model — that do their work on your device and never send your files anywhere. There is no backend, no database, no account system, and no analytics.
+
+## Tools
+
+| Tool | What it does |
+| --- | --- |
+| [Compress image](/tools/compress-image/) | Shrink JPG, PNG and WebP files without losing the details that matter |
+| [Resize & convert](/tools/resize-image/) | Set exact dimensions or switch image formats |
+| [Crop image](/tools/crop-image/) | Freeform and preset-ratio cropping, with pointer, touch and keyboard controls |
+| [Images to PDF](/tools/images-to-pdf/) | Turn a set of images into one clean, ordered PDF |
+| [Markdown to PDF](/tools/markdown-to-pdf/) | Paste Markdown, preview it live, save it as a real-text PDF |
+| [QR code generator](/tools/qr-code/) | QR codes for links, text and Wi-Fi networks |
+| [Password & text](/tools/password-generator/) | Secure password generator plus everyday text tools |
+| [Video tools](/tools/video/) | Compress, trim and convert video, or extract audio — locally |
+| [Skill Review](/tools/skill-review/) | Inspect an AI skill (SKILL.md) for suspicious instructions and code before installing it |
+| [Micro Agents](/tools/micro-agents/) | Tiny AI models that run in your browser — chat, speech-to-text, OCR, translation and more |
+
+## How it works
+
+Everything is client-side. Image, PDF, QR, password and text work happens in plain browser JavaScript. Video uses WebCodecs first with an ffmpeg.wasm fallback (headers for that are scoped to `/tools/video/` only). Micro Agents load small open models through Transformers.js and cache them in the browser — nothing is sent to a server. Skill Review scans locally and never executes skill code or calls an LLM; its optional GitHub mode only fetches public files you ask for.
+
+Built with [Astro](https://astro.build) (static output) and vanilla JavaScript and CSS. Fonts are self-hosted (Inter + Instrument Serif via Fontsource). No UI frameworks, no analytics, no ads in V1.
+
+## Run it locally
 
 ```sh
-npm ci
-npm run dev
-npm run build
-npm run preview
+npm install
+npm run dev      # local dev server
+npm run build    # static output in dist/
+npm run preview  # serve the production build
 ```
 
-The static production output is `dist/`. No environment variables are required. The `predev` and `prebuild` lifecycle hooks copy the pinned single-thread FFmpeg.wasm runtime from `node_modules` into ignored `public/ffmpeg/` assets; those generated files are not committed or included in the source ZIP.
+No environment variables are required. The `prebuild` hook copies the pinned FFmpeg.wasm runtime from `node_modules` into the gitignored `public/ffmpeg/` folder; those generated files are not committed.
 
 ## Deploy
 
-For a later Vercel launch, import the project and use `npm run build` with output directory `dist`. Deployment is not performed by this repository handoff. COOP/COEP response headers in `vercel.json` are scoped only to `/tools/video/(.*)`.
+The live site is deployed on Vercel from `main` (import the repo, build command `npm run build`, output directory `dist/`). Every push to `main` deploys automatically.
 
-## Routes and local processing
+## Project structure
 
-The site has 12 static routes: home, About, Privacy, Advertise, and eight tools—compress image, resize image, crop image, images to PDF, QR code, password/text utilities, video, and Skill Review. `public/manus-routes.json` mirrors the page routes.
+```
+src/
+  pages/          # home, about, privacy, advertise + one page per tool
+  pages/tools/    # tool pages (Astro)
+  scripts/        # one vanilla JS module per tool
+  components/     # header, footer, tool shell, ad slot (ads off in V1)
+  layouts/        # base layout, fonts, SEO
+  styles/         # global.css — the whole design system
+public/           # favicon, OG image, robots.txt
+```
 
-Image, PDF, QR, password, text, and Skill Review operations run locally. Skill Review's optional public GitHub mode makes only user-initiated public GitHub requests; local files are never sent. ZIP/folder scanning is **chunked on the main thread** (it periodically yields to the browser); it does not use a Web Worker. It uses a bundled YAML parser, escapes findings, and never executes skill code or calls an LLM. Video input is limited to 100 MiB and about two minutes; WebCodecs is preferred where available, while the FFmpeg.wasm fallback is lazy-loaded from local bundled assets after a file is selected. Unsupported operations are disabled with a reason. Crop includes pointer/touch/keyboard controls, aspect presets, reset, and browser-native EXIF-aware decoding.
+`BUILD_NOTES.md` is the running log of what was built, changed and verified, newest first.
 
-## Replace before launch
+## Privacy
 
-`https://calmer-internet.example` is a deliberate placeholder; update it and the sitemap reference in `public/robots.txt` before launch. `hello@example.com` and Advertise traffic text “to be updated” are also placeholders. **Replace before launch**; do not treat these values as real contact or traffic information.
+Tools run directly in your browser. Your files stay on your device — no upload queue, no account, no fuss. See [Privacy](https://calmer-internet.vercel.app/privacy/) on the live site.
+
+## Contact
+
+Questions or ideas: **dazai0x13@gmail.com**
