@@ -271,13 +271,14 @@ pre{padding:16px;overflow:auto}
   body{font-size:16px}
   .wrap{padding:0 18px}
   .site-header{position:static}
-  .header-row{min-height:68px;gap:10px}
-  .brand{font-size:1.03rem}
-  .brand-mark{width:32px;height:32px}
-  .nav{order:3;width:100%;justify-content:space-between;gap:8px;padding:0 0 12px}
-  .nav a{font-size:.77rem;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px}
-  .header-row{flex-wrap:wrap}
+  .header-row{min-height:56px;gap:8px;flex-wrap:nowrap}
+  .brand{font-size:.92rem;gap:8px}
+  .brand-mark{width:28px;height:28px;border-radius:9px}
+  .brand-mark svg{width:17px;height:17px}
+  .nav{order:0;width:auto;justify-content:flex-end;gap:12px;padding:0}
+  .nav a{font-size:.85rem;background:none;border:0;border-radius:0;padding:8px 1px;white-space:nowrap}
   .page{padding:24px 0 64px}
+@media(max-width:380px){.brand-light{display:none}}
   .hero-panel{display:flex;flex-direction:column;align-items:stretch;padding:28px 22px 20px;border-radius:20px;min-height:unset}
   .hero-copy h1{font-size:2.6rem;margin:16px 0 12px}
   .hero-copy>p{font-size:.96rem}
