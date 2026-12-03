@@ -1,16 +1,158 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-const {title,description,guide,steps,faqs=[]}=Astro.props;
+import { TOOLS, TOOL_ICONS, getRelatedTools, getToolBySlug } from '../data/tools';
+
+interface FaqItem {
+  q: string;
+  a: string;
+}
+
+interface Props {
+  slug?: string;
+  title: string;
+  description: string;
+  guide?: string;
+  steps?: string[];
+  faqs?: FaqItem[];
+}
+
+const { slug = '', title, description, guide, steps, faqs = [] } = Astro.props;
+const tool = slug ? getToolBySlug(slug) : TOOLS.find((t) => t.name.toLowerCase() === title.toLowerCase());
+const relatedTools = tool ? getRelatedTools(tool) : TOOLS.slice(0, 3);
+const siteUrl = Astro.site?.origin ?? 'https://calmer-internet.vercel.app';
+const pageUrl = new URL(Astro.url.pathname, siteUrl).href;
+
+const seoTitle = tool ? `${tool.seoTitle} — Calmer Internet` : `${title} — Calmer Internet`;
+const seoDescription = tool ? tool.seoDescription : description;
+const keywords = tool ? tool.keywords : [];
+
+const jsonLd: Record<string, unknown>[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: title,
+    url: pageUrl,
+    description: seoDescription,
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Any (Web Browser)',
+    browserRequirements: 'Requires JavaScript',
+    isAccessibleForFree: true,
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'USD',
+    },
+    ...(keywords.length ? { keywords: keywords.join(', ') } : {}),
+    ...(tool?.formats?.length ? { featureList: tool.formats } : {}),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: siteUrl },
+      { '@type': 'ListItem', position: 2, name: 'Tools', item: `${siteUrl}/tools/` },
+      { '@type': 'ListItem', position: 3, name: title, item: pageUrl },
+    ],
+  },
+];
+
+if (faqs.length > 0) {
+  jsonLd.push({
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: f.a,
+      },
+    })),
+  });
+}
 ---
-<BaseLayout title={title+' — Calmer Internet'} description={description} active="tools">
+<BaseLayout
+  title={seoTitle}
+  description={seoDescription}
+  keywords={keywords}
+  active={tool?.slug === 'skill-review' ? 'skill' : 'tools'}
+  jsonLd={jsonLd}
+>
   <article class="tool-shell">
+    <nav class="tool-jump-bar" aria-label="Switch tool">
+      <a class="jump-index" href="/tools/">All Tools</a>
+      <div class="jump-links">
+        {TOOLS.map((t) => (
+          <a
+            href={t.url}
+            class:list={['jump-link', { active: tool?.slug === t.slug }]}
+            aria-current={tool?.slug === t.slug ? 'page' : undefined}
+          >
+            {t.name}
+          </a>
+        ))}
+      </div>
+    </nav>
+
     <div class="tool-intro">
-      <div class="tool-kicker"><a href="/">TOOLBOX</a><span aria-hidden="true">/</span> BROWSER TOOL</div>
+      <div class="tool-kicker">
+        <a href="/tools/">TOOLBOX</a>
+        <span aria-hidden="true">/</span>
+        <span>{tool ? tool.category.toUpperCase() : 'BROWSER TOOL'}</span>
+      </div>
       <h1>{title}</h1>
-      <p class="promise">A focused tool for one simple task. <strong>Private, free, and ready when you are.</strong></p>
+      <p class="promise">
+        {seoDescription} <strong>Private, free, and runs locally in your browser.</strong>
+      </p>
+      {tool && (
+        <div class="tool-specs" aria-label="Supported formats and capabilities">
+          {tool.formats.map((fmt) => <span class="spec-chip">{fmt}</span>)}
+          {tool.keywords.slice(0, 3).map((kw) => <span class="spec-chip spec-kw">{kw}</span>)}
+        </div>
+      )}
     </div>
+
     <div class="toolbox"><slot/></div>
-    <section class="guide"><h2>How to use {title}</h2>{steps ? <ol class="steps">{steps.map(s=><li>{s}</li>)}</ol> : <p>{guide}</p>}</section>
-    <section class="faq-section"><h2>Frequently asked questions</h2>{faqs.map(f=><details class="faq"><summary><span class="faq-q">{f.q}</span><span class="faq-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary><p>{f.a}</p></details>)}</section>
+
+    <section class="guide">
+      <h2>How to use {title}</h2>
+      {steps ? <ol class="steps">{steps.map((s) => <li>{s}</li>)}</ol> : <p>{guide}</p>}
+    </section>
+
+    <section class="faq-section">
+      <h2>Frequently asked questions</h2>
+      {faqs.map((f) => (
+        <details class="faq">
+          <summary>
+            <span class="faq-q">{f.q}</span>
+            <span class="faq-chevron" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+            </span>
+          </summary>
+          <p>{f.a}</p>
+        </details>
+      ))}
+    </section>
+
+    <section class="related-section" aria-labelledby="related-heading">
+      <div class="related-head">
+        <h2 id="related-heading">Jump to another tool</h2>
+        <a class="text-link" href="/tools/">View full directory →</a>
+      </div>
+      <div class="related-grid">
+        {relatedTools.map((rel) => (
+          <a class="tool-card tool-card-compact" href={rel.url}>
+            <span class="tool-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={TOOL_ICONS[rel.icon]}></svg>
+            </span>
+            <span class="tool-card-copy">
+              <span class="tool-card-meta">{rel.category}</span>
+              <span class="tool-card-title">{rel.name}</span>
+              <span class="tool-card-desc">{rel.shortDesc}</span>
+            </span>
+          </a>
+        ))}
+      </div>
+    </section>
   </article>
 </BaseLayout>

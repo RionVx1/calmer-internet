@@ -1,16 +1,19 @@
 ---
-const {active=''}=Astro.props;
+const { active = '' } = Astro.props;
 ---
 <header class="site-header">
   <div class="wrap header-row">
     <a class="brand" href="/" aria-label="Calmer Internet home">
-      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M7 17.5 13 23l12-14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32"><path d="M7 17.5 13 23l12-14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
       <span>calmer<span class="brand-light"> internet</span></span>
     </a>
     <nav class="nav" aria-label="Main navigation">
-      <a class:list={{'active':active==='tools'}} href="/#tools">Tools</a>
-      <a class:list={{'active':active==='skill'}} href="/tools/skill-review/">Skill Review</a>
-      <a href="/about/">About</a>
+      <a class:list={{ active: active === 'tools' }} href="/tools/">All Tools</a>
+      <a class:list={{ active: active === 'skill' }} href="/tools/skill-review/">Skill Review</a>
+      <a class:list={{ active: active === 'about' }} href="/about/">About</a>
+      <a class:list={{ active: active === 'privacy' }} href="/privacy/">Privacy</a>
     </nav>
   </div>
 </header>

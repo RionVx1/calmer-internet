@@ -1,77 +1,188 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-const groups = [
-  ['Images', [
-    ['Compress image','Make JPG, PNG and WebP files lighter without losing the details that matter.','/tools/compress-image/','image-down',false],
-    ['Resize & convert','Set exact dimensions or switch image formats in seconds.','/tools/resize-image/','resize',false],
-    ['Crop image','Find the right frame with freeform and ready-made ratios.','/tools/crop-image/','crop',false]
-  ]],
-  ['Documents', [
-    ['Images to PDF','Turn a set of images into one clean, ordered PDF.','/tools/images-to-pdf/','file-pdf',false],
-    ['Markdown to PDF','Paste Markdown and save it as a clean, printable PDF — headings, tables and code included.','/tools/markdown-to-pdf/','markdown',true]
-  ]],
-  ['Text & security', [
-    ['QR code generator','Create a QR for a link, text or your Wi-Fi network.','/tools/qr-code/','qr',false],
-    ['Password & text','Generate secure passwords and tidy up everyday text.','/tools/password-generator/','lock',false]
-  ]],
-  ['Video', [
-    ['Video tools','Compress, trim, convert video or extract audio locally.','/tools/video/','video',false]
-  ]],
-  ['AI', [
-    ['Skill Review','Inspect AI skills for suspicious instructions and code.','/tools/skill-review/','shield',false],
-    ['Micro Agents','Tiny AI models that run in your browser — chat, speech-to-text, OCR, translation and more.','/tools/micro-agents/','micro',true]
-  ]]
-];
-const icons = {
-'image-down': '<rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m5 17 5-5 3 3 2-2 4 4M22 13v7m-3-3 3 3 3-3"/>',
-'resize': '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/>',
-'crop': '<path d="M8 3v13a2 2 0 0 0 2 2h11M3 8h13a2 2 0 0 1 2 2v11"/>',
-'file-pdf': '<path d="M7 3h7l5 5v13H7zM14 3v5h5M9 15h2a1.5 1.5 0 0 1 0 3H9v-5m5 5v-5h1a2.5 2.5 0 0 1 0 5h-1m5-5h-2v5m0-2h2"/>',
-'qr': '<rect x="4" y="4" width="7" height="7" rx="1"/><rect x="6" y="6" width="3" height="3"/><rect x="17" y="4" width="3" height="3"/><rect x="4" y="17" width="7" height="3"/><path d="M15 12h2v2h-2zm4 3h2v2h-2zm-4 4h2v2h-2zm-2-7h2m5-8h2v2h-2z"/>',
-'lock': '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4v3"/>',
-'video': '<rect x="3" y="5" width="15" height="14" rx="2"/><path d="m18 10 5-3v10l-5-3zM10 9l4 3-4 3z"/>',
-'shield': '<path d="M12 3 20 6v6c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6z"/><path d="m8 12 3 3 5-6"/>',
-'micro': '<rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 12h.01M15 12h.01M9 16h6"/>',
-'markdown': '<path d="M7 3h7l5 5v13H7zM14 3v5h5M9 16l1.5-4 1.5 4 1.5-4 1.5 4"/>'
+import { TOOLS, TOOL_CATEGORIES, TOOL_ICONS } from '../data/tools';
+
+const siteUrl = Astro.site?.origin ?? 'https://calmer-internet.vercel.app';
+const allKeywords = Array.from(new Set(TOOLS.flatMap((t) => t.keywords)));
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'Calmer Internet — Free Private Browser Tools',
+  url: siteUrl,
+  description:
+    'Thoughtful, fast, client-side browser tools for image compression, resizing, cropping, PDF conversion, QR codes, passwords, video, and local AI.',
+  mainEntity: {
+    '@type': 'ItemList',
+    itemListElement: TOOLS.map((t, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: t.name,
+      url: `${siteUrl}${t.url}`,
+    })),
+  },
 };
 ---
-<BaseLayout title="Calmer Internet — Thoughtful tools for everyday tasks" description="A focused collection of free, private browser tools for images, documents, video and text.">
-<section class="hero-panel">
-  <div class="hero-copy">
-    <span class="eyebrow"><span class="eyebrow-dot"></span> YOUR EVERYDAY TOOLKIT</span>
-    <h1>Get it done.<br/><em>Keep it simple.</em></h1>
-    <p>Thoughtful tools for the little things. Resize an image, make a PDF, create a QR code — all without sending your files away.</p>
-    <div class="hero-actions"><a class="button button-light" href="#tools">Explore all tools</a></div>
-    <p class="hero-trust"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m8 12.5 2.5 2.5L16 9.5"/></svg>No uploads. No account. Runs in your browser.</p>
-  </div>
-  <div class="hero-visual" aria-hidden="true">
-    <div class="hero-card hero-card-qr">
-      <svg viewBox="0 0 21 21" fill="#172d27"><path d="M0 0h1v1H0z M1 0h1v1H1z M2 0h1v1H2z M3 0h1v1H3z M4 0h1v1H4z M5 0h1v1H5z M6 0h1v1H6z M8 0h1v1H8z M9 0h1v1H9z M11 0h1v1H11z M14 0h1v1H14z M15 0h1v1H15z M16 0h1v1H16z M17 0h1v1H17z M18 0h1v1H18z M19 0h1v1H19z M20 0h1v1H20z M0 1h1v1H0z M6 1h1v1H6z M9 1h1v1H9z M11 1h1v1H11z M12 1h1v1H12z M14 1h1v1H14z M20 1h1v1H20z M0 2h1v1H0z M2 2h1v1H2z M3 2h1v1H3z M4 2h1v1H4z M6 2h1v1H6z M8 2h1v1H8z M9 2h1v1H9z M10 2h1v1H10z M11 2h1v1H11z M14 2h1v1H14z M16 2h1v1H16z M17 2h1v1H17z M18 2h1v1H18z M20 2h1v1H20z M0 3h1v1H0z M2 3h1v1H2z M3 3h1v1H3z M4 3h1v1H4z M6 3h1v1H6z M8 3h1v1H8z M9 3h1v1H9z M10 3h1v1H10z M12 3h1v1H12z M14 3h1v1H14z M16 3h1v1H16z M17 3h1v1H17z M18 3h1v1H18z M20 3h1v1H20z M0 4h1v1H0z M2 4h1v1H2z M3 4h1v1H3z M4 4h1v1H4z M6 4h1v1H6z M8 4h1v1H8z M11 4h1v1H11z M14 4h1v1H14z M16 4h1v1H16z M17 4h1v1H17z M18 4h1v1H18z M20 4h1v1H20z M0 5h1v1H0z M6 5h1v1H6z M8 5h1v1H8z M9 5h1v1H9z M12 5h1v1H12z M14 5h1v1H14z M20 5h1v1H20z M0 6h1v1H0z M1 6h1v1H1z M2 6h1v1H2z M3 6h1v1H3z M4 6h1v1H4z M5 6h1v1H5z M6 6h1v1H6z M8 6h1v1H8z M9 6h1v1H9z M11 6h1v1H11z M12 6h1v1H12z M14 6h1v1H14z M15 6h1v1H15z M16 6h1v1H16z M17 6h1v1H17z M18 6h1v1H18z M19 6h1v1H19z M20 6h1v1H20z M8 7h1v1H8z M10 7h1v1H10z M11 7h1v1H11z M12 7h1v1H12z M1 8h1v1H1z M2 8h1v1H2z M3 8h1v1H3z M8 8h1v1H8z M9 8h1v1H9z M10 8h1v1H10z M12 8h1v1H12z M16 8h1v1H16z M18 8h1v1H18z M0 9h1v1H0z M4 9h1v1H4z M5 9h1v1H5z M10 9h1v1H10z M11 9h1v1H11z M12 9h1v1H12z M13 9h1v1H13z M14 9h1v1H14z M15 9h1v1H15z M16 9h1v1H16z M17 9h1v1H17z M18 9h1v1H18z M20 9h1v1H20z M0 10h1v1H0z M1 10h1v1H1z M2 10h1v1H2z M4 10h1v1H4z M8 10h1v1H8z M11 10h1v1H11z M13 10h1v1H13z M15 10h1v1H15z M16 10h1v1H16z M20 10h1v1H20z M1 11h1v1H1z M2 11h1v1H2z M6 11h1v1H6z M9 11h1v1H9z M13 11h1v1H13z M15 11h1v1H15z M16 11h1v1H16z M17 11h1v1H17z M18 11h1v1H18z M1 12h1v1H1z M2 12h1v1H2z M5 12h1v1H5z M6 12h1v1H6z M8 12h1v1H8z M11 12h1v1H11z M13 12h1v1H13z M20 12h1v1H20z M8 13h1v1H8z M11 13h1v1H11z M15 13h1v1H15z M17 13h1v1H17z M20 13h1v1H20z M0 14h1v1H0z M1 14h1v1H1z M2 14h1v1H2z M3 14h1v1H3z M4 14h1v1H4z M5 14h1v1H5z M6 14h1v1H6z M8 14h1v1H8z M10 14h1v1H10z M11 14h1v1H11z M13 14h1v1H13z M14 14h1v1H14z M16 14h1v1H16z M19 14h1v1H19z M20 14h1v1H20z M0 15h1v1H0z M6 15h1v1H6z M9 15h1v1H9z M10 15h1v1H10z M12 15h1v1H12z M13 15h1v1H13z M15 15h1v1H15z M16 15h1v1H16z M18 15h1v1H18z M19 15h1v1H19z M0 16h1v1H0z M2 16h1v1H2z M3 16h1v1H3z M4 16h1v1H4z M6 16h1v1H6z M8 16h1v1H8z M13 16h1v1H13z M14 16h1v1H14z M16 16h1v1H16z M17 16h1v1H17z M19 16h1v1H19z M20 16h1v1H20z M0 17h1v1H0z M2 17h1v1H2z M3 17h1v1H3z M4 17h1v1H4z M6 17h1v1H6z M9 17h1v1H9z M10 17h1v1H10z M11 17h1v1H11z M13 17h1v1H13z M15 17h1v1H15z M18 17h1v1H18z M20 17h1v1H20z M0 18h1v1H0z M2 18h1v1H2z M3 18h1v1H3z M4 18h1v1H4z M6 18h1v1H6z M9 18h1v1H9z M10 18h1v1H10z M16 18h1v1H16z M17 18h1v1H17z M18 18h1v1H18z M0 19h1v1H0z M6 19h1v1H6z M10 19h1v1H10z M12 19h1v1H12z M19 19h1v1H19z M0 20h1v1H0z M1 20h1v1H1z M2 20h1v1H2z M3 20h1v1H3z M4 20h1v1H4z M5 20h1v1H5z M6 20h1v1H6z M10 20h1v1H10z M11 20h1v1H11z M14 20h1v1H14z M15 20h1v1H15z M16 20h1v1H16z M20 20h1v1H20z"/></svg>
-    </div>
-    <div class="hero-card hero-card-main">
-      <div class="hero-card-top"><span class="hero-dot"></span><span class="hero-dot"></span><span class="hero-dot"></span><span class="hero-card-title">Compress image</span></div>
-      <div class="hero-card-body">
-        <div class="hero-thumb"></div>
-        <div class="hero-file"><strong>holiday-photo.jpg</strong><span>2.4 MB → 612 KB</span></div>
-        <span class="hero-pill">−75%</span>
+<BaseLayout
+  title="Calmer Internet — Free Private Browser Tools for Everyday Tasks"
+  description="An indie collection of 10 free, private browser tools: compress & resize images, Markdown to PDF, QR codes, passwords, local video tools, and in-browser AI."
+  keywords={allKeywords}
+  jsonLd={jsonLd}
+>
+  <section class="indie-hero">
+    <div class="indie-hero-copy">
+      <span class="eyebrow"><span class="eyebrow-dot"></span> INDIE WEB TOOLKIT · ZERO TELEMETRY</span>
+      <h1>Quiet software for <em>everyday</em> chores.</h1>
+      <p class="indie-lead">
+        Ten focused utilities that run inside your browser tab. Compress photos, build PDFs, generate Wi-Fi QR codes, trim video, or audit AI skills — without accounts, upload queues, or popups.
+      </p>
+      <div class="hero-actions">
+        <a class="button" href="#tools">Browse all 10 tools</a>
+        <a class="button secondary" href="/tools/">Full directory</a>
       </div>
-      <div class="hero-card-foot"><span class="hero-dl">Download</span><span class="hero-meta">WebP · 4032 × 3024</span></div>
+    </div>
+
+    <aside class="indie-hero-aside" aria-label="Toolkit colophon and quick jump">
+      <div class="colophon-head">
+        <span>FIELD NOTES // V1</span>
+        <span class="status-live"><i></i> 100% LOCAL</span>
+      </div>
+      <ul class="colophon-list">
+        <li><span>Server uploads</span><strong>None (Browser APIs &amp; WASM)</strong></li>
+        <li><span>Accounts &amp; cookies</span><strong>None required</strong></li>
+        <li><span>Cost</span><strong>Free forever</strong></li>
+      </ul>
+      <div class="quick-picks">
+        <span class="quick-picks-label">Jump straight to</span>
+        <div class="quick-picks-row">
+          <a class="quick-chip" href="/tools/compress-image/">Compress Image</a>
+          <a class="quick-chip" href="/tools/markdown-to-pdf/">Markdown → PDF</a>
+          <a class="quick-chip" href="/tools/qr-code/">Wi-Fi QR</a>
+          <a class="quick-chip" href="/tools/video/">Video Tools</a>
+          <a class="quick-chip" href="/tools/skill-review/">Skill Review</a>
+        </div>
+      </div>
+    </aside>
+  </section>
+
+  <div class="tool-filter-bar" role="region" aria-label="Filter tools">
+    <div class="filter-search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+      </svg>
+      <input id="tool-search" type="search" placeholder="Filter by task or format (e.g. pdf, webp, qr, video)..." aria-label="Filter tools by keyword"/>
+    </div>
+    <div class="filter-cats" role="group" aria-label="Filter by category">
+      <button type="button" class="filter-btn is-active" data-cat="all">All (10)</button>
+      {TOOL_CATEGORIES.map((c) => (
+        <button type="button" class="filter-btn" data-cat={c.slug}>{c.name}</button>
+      ))}
     </div>
   </div>
-</section>
-<section class="tools-section" id="tools">
-  <div class="section-heading"><h2>What can we help you <em>make?</em></h2><p>Pick a task. Get a clean result. Move on.</p></div>
-  {groups.map(([label, items]) => (
-    <div class="tool-group">
-      <h3>{label}</h3>
-      <div class="tool-grid">{items.map(([name, desc, url, icon, isNew]) => (
-        <a class="tool-card" href={url}>
-          <span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={icons[icon]}></svg></span>
-          <span class="tool-card-copy"><span class="tool-card-title">{name}{isNew && <span class="tag-new">New</span>}</span><span class="tool-card-desc">{desc}</span></span>
-        </a>
-      ))}</div>
+
+  <section class="tools-section" id="tools">
+    <div class="section-heading">
+      <h2>What can we help you <em>finish?</em></h2>
+      <p>Every tool is its own dedicated page — bookmark the ones you use most or jump between them anytime.</p>
     </div>
-  ))}
-</section>
-<section class="privacy-band"><div class="privacy-symbol"><svg viewBox="0 0 32 32" fill="none"><path d="M16 3 27 7v8c0 7-4.8 11.2-11 14-6.2-2.8-11-7-11-14V7z" stroke="currentColor" stroke-width="1.8"/><path d="m10 16 4 4 8-9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><h2>Private from the first click.</h2><p>Tools run directly in your browser. Your files stay on your device — no account, no upload queue, no fuss.</p></div><a href="/privacy/" class="text-link">How privacy works</a></section>
+
+    {TOOL_CATEGORIES.map((cat) => {
+      const items = TOOLS.filter((t) => t.category === cat.name);
+      return (
+        <div class="tool-group" data-group={cat.slug}>
+          <div class="tool-group-meta">
+            <span class="mono-idx">{cat.index}</span>
+            <h3>{cat.name}</h3>
+            <p>{cat.blurb}</p>
+          </div>
+          <div class="tool-grid">
+            {items.map((tool) => (
+              <a
+                class="tool-card"
+                href={tool.url}
+                data-cat={cat.slug}
+                data-search={`${tool.name} ${tool.shortDesc} ${tool.formats.join(' ')} ${tool.keywords.join(' ')}`.toLowerCase()}
+              >
+                <div class="tool-card-top">
+                  <span class="tool-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={TOOL_ICONS[tool.icon]}></svg>
+                  </span>
+                  {tool.isNew && <span class="tag-new">New</span>}
+                </div>
+                <span class="tool-card-copy">
+                  <span class="tool-card-title">{tool.name}</span>
+                  <span class="tool-card-desc">{tool.shortDesc}</span>
+                </span>
+                <span class="tool-card-tags">
+                  {tool.formats.slice(0, 3).map((fmt) => <span class="mini-tag">{fmt}</span>)}
+                </span>
+              </a>
+            ))}
+          </div>
+        </div>
+      );
+    })}
+  </section>
+
+  <section class="manifesto-grid" aria-label="About this project">
+    <div class="manifesto-card">
+      <span class="eyebrow"><span class="eyebrow-dot"></span> INDIE MANIFESTO</span>
+      <h2>Software shouldn't feel like a noisy mall.</h2>
+      <p>
+        Most online file tools wrap a 10-line browser API in cookie banners, fake countdown timers, and forced sign-ups. Calmer Internet is built to feel like a quiet workshop: sharp tools, generous space, and zero clutter.
+      </p>
+      <a class="text-link" href="/about/">Read the story →</a>
+    </div>
+    <div class="manifesto-card">
+      <span class="eyebrow"><span class="eyebrow-dot"></span> HOW IT RUNS</span>
+      <h2>Your device does the work.</h2>
+      <ul class="manifesto-list">
+        <li>Canvas &amp; ImageBitmap for instant photo compression &amp; cropping</li>
+        <li>Pure JS PDF assembly and native print-to-PDF for clean documents</li>
+        <li>Single-thread FFmpeg.wasm for local video trimming &amp; audio extraction</li>
+        <li>WebGPU &amp; ONNX Runtime for offline-capable Micro Agents</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="privacy-band">
+    <div class="privacy-symbol">
+      <svg viewBox="0 0 32 32" fill="none"><path d="M16 3 27 7v8c0 7-4.8 11.2-11 14-6.2-2.8-11-7-11-14V7z" stroke="currentColor" stroke-width="1.8"/><path d="m10 16 4 4 8-9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div>
+      <h2>Private from the first click.</h2>
+      <p>Tools run directly in your browser. Your files never leave your computer — no analytics, no tracking pixels, no upload queue.</p>
+    </div>
+    <a href="/privacy/" class="text-link">How privacy works →</a>
+  </section>
+
+  <script>
+    const searchInput = document.getElementById('tool-search') as HTMLInputElement | null;
+    const catButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('.filter-btn'));
+    const cards = Array.from(document.querySelectorAll<HTMLAnchorElement>('.tool-card[data-search]'));
+    const groups = Array.from(document.querySelectorAll<HTMLElement>('.tool-group[data-group]'));
+    let activeCat = 'all';
+
+    function applyFilter() {
+      const q = (searchInput?.value || '').trim().toLowerCase();
+      cards.forEach((card) => {
+        const matchesCat = activeCat === 'all' || card.dataset.cat === activeCat;
+        const matchesQuery = !q || (card.dataset.search || '').includes(q);
+        card.classList.toggle('hide', !(matchesCat && matchesQuery));
+      });
+      groups.forEach((group) => {
+        const visibleCount = group.querySelectorAll('.tool-card:not(.hide)').length;
+        group.classList.toggle('hide', visibleCount === 0);
+      });
+    }
+
+    searchInput?.addEventListener('input', applyFilter);
+    catButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeCat = btn.dataset.cat || 'all';
+        catButtons.forEach((b) => b.classList.toggle('is-active', b === btn));
+        applyFilter();
+      });
+    });
+  </script>
 </BaseLayout>

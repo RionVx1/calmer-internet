@@ -1,0 +1,78 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { TOOLS, TOOL_CATEGORIES, TOOL_ICONS } from '../../data/tools';
+
+const siteUrl = Astro.site?.origin ?? 'https://calmer-internet.vercel.app';
+const allKeywords = Array.from(new Set(TOOLS.flatMap((t) => t.keywords)));
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'All Browser Tools — Calmer Internet',
+  url: `${siteUrl}/tools/`,
+  description: 'Complete directory of free, private browser tools for images, PDFs, QR codes, passwords, video, and local AI.',
+  mainEntity: {
+    '@type': 'ItemList',
+    itemListElement: TOOLS.map((t, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: t.name,
+      url: `${siteUrl}${t.url}`,
+    })),
+  },
+};
+---
+<BaseLayout
+  title="All Browser Tools — Calmer Internet"
+  description="Browse all 10 free, client-side browser tools for image compression, resizing, cropping, Markdown to PDF, QR codes, passwords, video, and local AI."
+  keywords={allKeywords}
+  active="tools"
+  jsonLd={jsonLd}
+>
+  <section class="directory-head">
+    <span class="eyebrow"><span class="eyebrow-dot"></span> COMPLETE TOOL DIRECTORY</span>
+    <h1>Every tool, <em>one quiet place.</em></h1>
+    <p>Each utility is a standalone page that runs locally in your browser. Zero uploads, zero accounts, zero tracking.</p>
+    <nav class="cat-jump" aria-label="Jump to category">
+      {TOOL_CATEGORIES.map((cat) => (
+        <a class="cat-jump-link" href={`#${cat.slug}`}>
+          <span class="mono-idx">{cat.index}</span> {cat.name}
+        </a>
+      ))}
+    </nav>
+  </section>
+
+  <section class="tools-section directory-list">
+    {TOOL_CATEGORIES.map((cat) => {
+      const items = TOOLS.filter((t) => t.category === cat.name);
+      return (
+        <div class="tool-group" id={cat.slug}>
+          <div class="tool-group-meta">
+            <span class="mono-idx">{cat.index}</span>
+            <h2>{cat.name}</h2>
+            <p>{cat.blurb}</p>
+          </div>
+          <div class="tool-grid">
+            {items.map((tool) => (
+              <a class="tool-card" href={tool.url}>
+                <div class="tool-card-top">
+                  <span class="tool-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={TOOL_ICONS[tool.icon]}></svg>
+                  </span>
+                  {tool.isNew && <span class="tag-new">New</span>}
+                </div>
+                <span class="tool-card-copy">
+                  <span class="tool-card-title">{tool.name}</span>
+                  <span class="tool-card-desc">{tool.shortDesc}</span>
+                </span>
+                <span class="tool-card-tags" aria-hidden="true">
+                  {tool.formats.slice(0, 3).map((fmt) => <span class="mini-tag">{fmt}</span>)}
+                </span>
+              </a>
+            ))}
+          </div>
+        </div>
+      );
+    })}
+  </section>
+</BaseLayout>
