@@ -198,3 +198,19 @@ Verification (2026-12-02): build passes (14 pages); full 42-case suite 36 PASS /
 ## Mobile header slimming (2026-12-02)
 
 User feedback: the header was still a bit too tall on phones (89px — brand row + a second row of pill nav links). Fixed: on ≤640px the header is now a single row — brand mark 28px, brand text .92rem, nav links are plain text (no pill background/border) at .85rem with 8px vertical padding, row min-height 56px. On very narrow phones (≤380px, e.g. the user's 360px Realme C55) the light " internet" part of the brand hides so the row still fits. Measured: 57px at 360px and 390px (was 89px), 79px unchanged at 768px+, 0px horizontal overflow, nav tap targets 38px tall.
+
+## README rewrite (2026-12-02)
+
+The old README was the stale Manus V1 version (8 tools, 12 routes, placeholder URLs, "for a later Vercel launch", hello@example.com). Rewritten from scratch for the current site: 10 tools table with links, how each tool works client-side (WebCodecs + ffmpeg.wasm for video, Transformers.js for Micro Agents, Skill Review GitHub mode is public-only and user-initiated), local setup, Vercel deploy, project structure, privacy, contact dazai0x13@gmail.com. No secrets in the repo (checked before making it public). Snapshot push 2026-12-02 ~03:40, commit 528f10c7.
+
+## User redesign + SEO (2026-12-03, user-side commits 51fc3782–3c1694ca)
+
+The user (with an external model) reworked the site and made the repo public himself. Changes, as found in the repo on 2026-12-04:
+- Repo RionVx1/calmer-internet is now PUBLIC (verified by unauthenticated fetch, 200).
+- New design system "Calm, Sharp, Wide": radii now 2/3/4/6px (sharp, architectural), same forest/lime palette, Inter + Instrument Serif kept.
+- New landing: "indie hero" ("Quiet software for everyday chores.") + colophon aside (FIELD NOTES // V1, 100% LOCAL, Server uploads: None, Accounts: None, Cost: Free forever) + quick-jump chips; tool filter bar (search + category buttons, client-side JS); manifesto section; privacy band kept.
+- New `src/data/tools.ts`: single source of truth for all 10 tools (SEO titles/descriptions/keywords, formats, related tools, icons). Home, ToolShell and sitemap all read from it.
+- SEO: BaseLayout now takes title/description/keywords/jsonLd props (canonical, OG/Twitter, JSON-LD WebSite); ToolShell adds per-tool JSON-LD (WebApplication + BreadcrumbList + FAQPage) and a "Jump to another tool" related section; new `/tools/` directory page (15 pages total, was 14).
+- Sitemap: @astrojs/sitemap integration (sitemap-index.xml) PLUS a custom `/sitemap.xml` endpoint (sitemap.xml.ts, 14 URLs) — both listed in robots.txt; Google site-verification meta tag added to BaseLayout.
+- Tool logic/scripts untouched; redesign classes (drop zones, file rows, compare, FAQ accordions, empty states, segmented tabs) all still styled. Verified 2026-12-04: build passes (15 pages), filter search/category work, compress upload + compare work, 0px overflow, no console errors.
+- REGRESSION found in this rework: the mobile header went back to 89px on phones (the Dec 2 slimming was overwritten, and a 4th nav link "Privacy" was added so the nav wrapped to a second row). Fixed 2026-12-04: Privacy link marked `hide-mobile` (still in footer + desktop nav), mobile header single-row again (flex-wrap:nowrap, nav gap 12px) — measured 61px at 360px and 390px (was 89px), 77px at 768px+, 0px overflow.

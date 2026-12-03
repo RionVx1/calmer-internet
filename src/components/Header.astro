@@ -13,7 +13,7 @@ const { active = '' } = Astro.props;
       <a class:list={{ active: active === 'tools' }} href="/tools/">All Tools</a>
       <a class:list={{ active: active === 'skill' }} href="/tools/skill-review/">Skill Review</a>
       <a class:list={{ active: active === 'about' }} href="/about/">About</a>
-      <a class:list={{ active: active === 'privacy' }} href="/privacy/">Privacy</a>
+      <a class:list={{ active: active === 'privacy' }} href="/privacy/" class="hide-mobile">Privacy</a>
     </nav>
   </div>
 </header>
