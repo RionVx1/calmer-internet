@@ -5,9 +5,9 @@
   "packageManager": "npm@10.9.9",
   "type": "module",
   "scripts": {
-    "predev": "node scripts/copy-ffmpeg-assets.mjs",
+    "predev": "node scripts/copy-ffmpeg-assets.mjs && node scripts/copy-transformers-assets.mjs",
     "dev": "astro dev",
-    "prebuild": "node scripts/copy-ffmpeg-assets.mjs",
+    "prebuild": "node scripts/copy-ffmpeg-assets.mjs && node scripts/copy-transformers-assets.mjs",
     "build": "astro build",
     "preview": "astro preview --host 0.0.0.0"
   },
@@ -17,6 +17,7 @@
     "@ffmpeg/ffmpeg": "^0.12.15",
     "@fontsource/instrument-serif": "^5.2.5",
     "@fontsource/inter": "^5.2.5",
+    "@huggingface/transformers": "4.3.2",
     "astro": "^7.4.13",
     "fflate": "^0.8.2",
     "marked": "^16.4.0",

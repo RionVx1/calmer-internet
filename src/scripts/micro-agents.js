@@ -8,11 +8,22 @@
 // authors are credited.
 const app = document.querySelector('#tool-app');
 
-// ESM CDNs for @huggingface/transformers v4 — tried in order until one loads.
+// AI runtime (Transformers.js v4) — self-hosted first, CDN fallbacks.
+// The library is the npm package, bundled at build time and served from
+// our own origin, and the ONNX WASM binaries come from /onnx/ (copied at
+// build time from onnxruntime-web). esm.sh / jsDelivr stay as last-resort
+// fallbacks so a bad bundle never bricks the page outright. The models
+// themselves still download from Hugging Face — only the runtime is local.
 const LIB_URLS = [
   'https://esm.sh/@huggingface/transformers@4.3.2',
   'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/+esm',
 ];
+// ONNX runtime binaries, served from our own origin. Asyncify is the
+// default CPU path Transformers.js itself would pick from the CDN.
+const LOCAL_WASM = {
+  mjs: '/onnx/ort-wasm-simd-threaded.asyncify.mjs',
+  wasm: '/onnx/ort-wasm-simd-threaded.asyncify.wasm',
+};
 let TF = null; // { pipeline, env, TextStreamer }
 
 const AGENTS = {
@@ -108,15 +119,23 @@ function pct(x) { return Math.round(x * 100); }
 async function loadLibrary(statusEl) {
   if (TF) return TF;
   statusEl.textContent = 'Loading the AI runtime (Transformers.js)…';
+  const attempts = [
+    async () => await import('@huggingface/transformers'),
+    ...LIB_URLS.map((url) => async () => await import(/* webpackIgnore: true */ url)),
+  ];
   let lastErr = null;
-  for (const url of LIB_URLS) {
+  for (const load of attempts) {
     try {
-      TF = await import(/* webpackIgnore: true */ url);
-      try { TF.env.backends.onnx.wasm.numThreads = 1; } catch (_) { /* single-thread is a best effort; WASM works without it */ }
+      TF = await load();
+      try {
+        TF.env.backends.onnx.wasm.numThreads = 1;
+        // ONNX WASM binaries come from our own origin, not a CDN.
+        TF.env.backends.onnx.wasm.wasmPaths = LOCAL_WASM;
+      } catch (_) { /* single-thread is a best effort; WASM works without it */ }
       return TF;
     } catch (e) { lastErr = e; }
   }
-  throw new Error('Could not load the AI runtime (esm.sh / jsDelivr). Check the connection and try again.');
+  throw new Error('Could not load the AI runtime. Check the connection and try again.');
 }
 
 async function loadChatModel(statusEl, onProgress) {

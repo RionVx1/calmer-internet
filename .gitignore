@@ -7,3 +7,4 @@ dist/
 scaffold.py
 manus-webdev.json
 /public/ffmpeg/
+/public/onnx/
