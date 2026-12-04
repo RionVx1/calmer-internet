@@ -2,7 +2,7 @@ export interface ToolMeta {
   slug: string;
   url: string;
   name: string;
-  category: 'Images' | 'Documents' | 'Text & Security' | 'Video' | 'AI';
+  category: 'Images' | 'Documents' | 'Text & Security' | 'Video' | 'AI' | 'Text';
   categorySlug: string;
   shortDesc: string;
   seoTitle: string;
@@ -36,6 +36,7 @@ export const TOOL_CATEGORIES = [
   { name: 'Text & Security', slug: 'text-security', index: '03', blurb: 'Offline QR codes for links and Wi-Fi, cryptographic passwords, and text cleanup.' },
   { name: 'Video', slug: 'video', index: '04', blurb: 'Local WebAssembly video compression, trimming, and audio extraction.' },
   { name: 'AI', slug: 'ai', index: '05', blurb: 'Prompt-injection skill auditing and tiny in-browser AI models.' },
+  { name: 'Text', slug: 'text', index: '06', blurb: 'Instagram-ready text tools — fancy fonts for bios and captions that keep their line breaks.' },
 ] as const;
 
 export const TOOLS: ToolMeta[] = [
@@ -282,6 +283,50 @@ export const TOOLS: ToolMeta[] = [
     related: ['circle-crop', 'resize-instagram', 'compress-image'],
   },
   {
+    slug: 'grid-splitter',
+    url: '/tools/grid-splitter/',
+    name: 'Grid Splitter',
+    category: 'Images',
+    categorySlug: 'images',
+    shortDesc: 'Split one photo into a 3×3, 3×2 or 3×1 grid for your Instagram feed — numbered in posting order.',
+    seoTitle: 'Instagram Grid Splitter — Split a Photo into 3×3 Tiles (Free)',
+    seoDescription:
+      'Split a photo into 9, 6 or 3 tiles for your Instagram grid in your browser. Tiles are numbered in posting order and download as a ZIP — no upload.',
+    keywords: [
+      'instagram grid splitter',
+      'split photo into grid',
+      'instagram grid maker',
+      '3x3 grid instagram',
+      'split image for instagram',
+    ],
+    formats: ['3×3 · 9 tiles', '3×2 · 6 tiles', 'ZIP download'],
+    icon: 'crop',
+    isNew: true,
+    related: ['resize-instagram', 'circle-crop', 'crop-image'],
+  },
+  {
+    slug: 'watermark',
+    url: '/tools/watermark/',
+    name: 'Watermark',
+    category: 'Images',
+    categorySlug: 'images',
+    shortDesc: 'Stamp your photos with a text or logo watermark — position, size and opacity, then download at full resolution.',
+    seoTitle: 'Add Watermark to Photo Online Free — Text & Logo Watermark',
+    seoDescription:
+      'Add a text or logo watermark to any photo in your browser. Pick a position, size and opacity, then download at full resolution as JPG, PNG or WebP.',
+    keywords: [
+      'add watermark to photo',
+      'watermark image online',
+      'photo watermark maker',
+      'logo watermark',
+      'watermark maker free',
+    ],
+    formats: ['Text / Logo', '9 positions', 'JPG / PNG / WebP'],
+    icon: 'text',
+    isNew: true,
+    related: ['add-text-to-photo', 'compress-image', 'resize-instagram'],
+  },
+  {
     slug: 'images-to-pdf',
     url: '/tools/images-to-pdf/',
     name: 'Images to PDF',
@@ -437,6 +482,51 @@ export const TOOLS: ToolMeta[] = [
     icon: 'micro',
     isNew: true,
     related: ['skill-review', 'video', 'password-generator'],
+  },
+  {
+    slug: 'instagram-fonts',
+    url: '/tools/instagram-fonts/',
+    name: 'Instagram Fonts',
+    category: 'Text',
+    categorySlug: 'text',
+    shortDesc: 'Turn plain text into bold, italic, script and more — copy-paste styles for your Instagram bio and captions.',
+    seoTitle: 'Instagram Fonts Generator — Bold, Italic & Fancy Text for Bio & Captions',
+    seoDescription:
+      'Generate fancy Instagram fonts in your browser: bold, italic, script, monospace and more. Copy-paste into your bio or captions — free, private, no upload.',
+    keywords: [
+      'instagram fonts',
+      'instagram fonts generator',
+      'fancy text generator',
+      'bold text for instagram',
+      'instagram bio fonts',
+      'copy paste fonts',
+    ],
+    formats: ['Bold / Italic', 'Script / Fraktur', '10 styles'],
+    icon: 'instagram',
+    isNew: true,
+    related: ['instagram-line-breaks', 'resize-instagram', 'add-text-to-photo'],
+  },
+  {
+    slug: 'instagram-line-breaks',
+    url: '/tools/instagram-line-breaks/',
+    name: 'Instagram Line Breaks',
+    category: 'Text',
+    categorySlug: 'text',
+    shortDesc: 'Keep the blank lines in your Instagram captions — paste, copy, and the line breaks survive.',
+    seoTitle: 'Instagram Line Break Generator — Keep Blank Lines in Captions',
+    seoDescription:
+      'Stop Instagram from eating your caption line breaks. Paste your caption, copy it back with invisible line-break characters, and post it exactly as written.',
+    keywords: [
+      'instagram line break',
+      'instagram line break generator',
+      'caption line breaks',
+      'instagram caption formatter',
+      'keep line breaks instagram',
+    ],
+    formats: ['2,200 chars', '30 hashtags', 'Copy ready'],
+    icon: 'text',
+    isNew: true,
+    related: ['instagram-fonts', 'resize-instagram', 'add-text-to-photo'],
   },
 ];
 

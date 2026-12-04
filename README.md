@@ -21,6 +21,8 @@ Calmer Internet is a small collection of everyday utilities — compress an imag
 | [Compress PNG](/tools/compress-png/) | Lossless PNG re-encode, transparency kept |
 | [Compress JPG](/tools/compress-jpg/) | JPG quality slider with a live size comparison |
 | [Add text to photo](/tools/add-text-to-photo/) | Write on a photo — drag the text into place, pick a font and colour |
+| [Grid splitter](/tools/grid-splitter/) | Split one photo into a 3×3, 3×2 or 3×1 grid for your Instagram feed, numbered in posting order |
+| [Watermark](/tools/watermark/) | Stamp a photo with a text or logo watermark — position, size and opacity |
 | [Images to PDF](/tools/images-to-pdf/) | Turn a set of images into one clean, ordered PDF |
 | [Markdown to PDF](/tools/markdown-to-pdf/) | Paste Markdown, preview it live, save it as a real-text PDF |
 | [QR code generator](/tools/qr-code/) | QR codes for links, text and Wi-Fi networks |
@@ -28,6 +30,8 @@ Calmer Internet is a small collection of everyday utilities — compress an imag
 | [Video tools](/tools/video/) | Compress, trim and convert video, or extract audio — locally |
 | [Skill Review](/tools/skill-review/) | Inspect an AI skill (SKILL.md) for suspicious instructions and code before installing it |
 | [Micro Agents](/tools/micro-agents/) | Tiny AI models that run in your browser — chat, speech-to-text, OCR, translation and more |
+| [Instagram fonts](/tools/instagram-fonts/) | Bold, italic, script and more — copy-paste fancy text for your Instagram bio and captions |
+| [Instagram line breaks](/tools/instagram-line-breaks/) | Keep the blank lines in your Instagram captions with an invisible line-break character |
 
 ## How it works
 
