@@ -13,6 +13,9 @@ export interface ToolMeta {
     | 'image-down'
     | 'resize'
     | 'crop'
+    | 'circle'
+    | 'rotate'
+    | 'convert'
     | 'file-pdf'
     | 'markdown'
     | 'qr'
@@ -99,6 +102,73 @@ export const TOOLS: ToolMeta[] = [
     formats: ['1:1', '4:3', '16:9', 'Custom'],
     icon: 'crop',
     related: ['resize-image', 'compress-image', 'images-to-pdf'],
+  },
+  {
+    slug: 'circle-crop',
+    url: '/tools/circle-crop/',
+    name: 'Circle Crop',
+    category: 'Images',
+    categorySlug: 'images',
+    shortDesc: 'Cut a photo into a perfect circle with a transparent background for avatars and profile pictures.',
+    seoTitle: 'Circle Crop Image Online — Transparent PNG Avatar Maker',
+    seoDescription:
+      'Crop any image into a perfect circle in your browser. Drag to position, adjust the size, and download a transparent PNG for avatars and profile pictures.',
+    keywords: [
+      'circle crop image',
+      'crop image into circle',
+      'circular image cropper',
+      'transparent png avatar',
+      'round profile picture maker',
+      'circle photo crop',
+    ],
+    formats: ['PNG', 'Transparent', 'Drag to position'],
+    icon: 'circle',
+    related: ['crop-image', 'resize-image', 'compress-image'],
+  },
+  {
+    slug: 'rotate-flip',
+    url: '/tools/rotate-flip/',
+    name: 'Rotate & Flip Image',
+    category: 'Images',
+    categorySlug: 'images',
+    shortDesc: 'Rotate photos 90° left or right and flip them horizontally or vertically, right in your browser.',
+    seoTitle: 'Rotate & Flip Image Online — Free Photo Rotator',
+    seoDescription:
+      'Rotate images 90 degrees left or right and flip them horizontally or vertically in your browser. Fix sideways photos privately with no upload.',
+    keywords: [
+      'rotate image',
+      'flip image',
+      'rotate photo 90 degrees',
+      'flip image horizontal',
+      'fix sideways photo',
+      'rotate png jpg',
+    ],
+    formats: ['90° Rotate', 'Flip H / V', 'JPG / PNG / WebP'],
+    icon: 'rotate',
+    related: ['crop-image', 'circle-crop', 'compress-image'],
+  },
+  {
+    slug: 'convert-image',
+    url: '/tools/convert-image/',
+    name: 'Image Format Converter',
+    category: 'Images',
+    categorySlug: 'images',
+    shortDesc: 'Convert between JPG, PNG and WebP in one place — PNG to JPG, JPG to PNG, or anything to WebP.',
+    seoTitle: 'Image Format Converter — PNG to JPG, JPG to PNG & WebP',
+    seoDescription:
+      'Convert images between JPG, PNG and WebP directly in your browser. PNG to JPG, JPG to PNG, or any image to WebP — free, private, no upload.',
+    keywords: [
+      'png to jpg',
+      'jpg to png',
+      'image to webp',
+      'convert png to jpg',
+      'convert jpg to png',
+      'image format converter',
+      'webp converter',
+    ],
+    formats: ['JPG ↔ PNG ↔ WebP', 'Quality control', 'No upload'],
+    icon: 'convert',
+    related: ['compress-image', 'resize-image', 'images-to-pdf'],
   },
   {
     slug: 'images-to-pdf',
@@ -265,6 +335,10 @@ export const TOOL_ICONS: Record<ToolMeta['icon'], string> = {
   resize:
     '<rect x="4" y="4" width="16" height="16" rx="1"/><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/>',
   crop: '<path d="M8 3v13a2 2 0 0 0 2 2h11M3 8h13a2 2 0 0 1 2 2v11"/>',
+  circle:
+    '<circle cx="12" cy="12" r="8"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
+  rotate: '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/>',
+  convert: '<path d="M4 8h13l-3.5-3.5M20 16H7l3.5 3.5"/>',
   'file-pdf':
     '<path d="M7 3h7l5 5v13H7zM14 3v5h5M9 15h2a1.5 1.5 0 0 1 0 3H9v-5m5 5v-5h1a2.5 2.5 0 0 1 0 5h-1m5-5h-2v5m0-2h2"/>',
   qr: '<rect x="4" y="4" width="7" height="7"/><rect x="6" y="6" width="3" height="3"/><rect x="17" y="4" width="3" height="3"/><rect x="4" y="17" width="7" height="3"/><path d="M15 12h2v2h-2zm4 3h2v2h-2zm-4 4h2v2h-2zm-2-7h2m5-8h2v2h-2z"/>',
