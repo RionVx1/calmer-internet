@@ -5,9 +5,9 @@
   "packageManager": "npm@10.9.9",
   "type": "module",
   "scripts": {
-    "predev": "node scripts/copy-ffmpeg-assets.mjs && node scripts/copy-transformers-assets.mjs",
+    "predev": "node scripts/copy-ffmpeg-assets.mjs && node scripts/copy-transformers-assets.mjs && node scripts/generate-favicon.mjs",
     "dev": "astro dev",
-    "prebuild": "node scripts/copy-ffmpeg-assets.mjs && node scripts/copy-transformers-assets.mjs",
+    "prebuild": "node scripts/copy-ffmpeg-assets.mjs && node scripts/copy-transformers-assets.mjs && node scripts/generate-favicon.mjs",
     "build": "astro build",
     "preview": "astro preview --host 0.0.0.0"
   },

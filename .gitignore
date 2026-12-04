@@ -8,3 +8,5 @@ scaffold.py
 manus-webdev.json
 /public/ffmpeg/
 /public/onnx/
+/public/favicon.png
+/public/favicon.ico
