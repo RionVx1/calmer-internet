@@ -224,3 +224,15 @@ User asked to add Circle Crop, Rotate & Flip, PNG to JPG, JPG to PNG and Image t
 - Image Format Converter (`/tools/convert-image/`, `src/scripts/convert-image.js`): segmented JPG/PNG/WebP tabs, quality for JPG/WebP, background colour picker for JPG (fills transparency), Original vs Converted compare with % pill. Default target is the most useful conversion for the source (PNG→JPG, JPG→WebP, WebP→JPG).
 - Counts: home "All (N)" and "Browse all N tools" are now dynamic (`TOOLS.length`); prose updated to 13 ("Thirteen focused utilities", descriptions). README tools table updated (13 rows).
 - Verified 2026-12-04: build passes (18 pages), all three tools convert/download from a real upload, home shows 13 cards / 5 groups, sitemap lists the new pages, 0px overflow, no console errors.
+
+## Five more image tools (2026-12-04): Resize for Instagram, Resize for YouTube Thumbnail, Compress PNG, Compress JPG, Add Text to Photo
+
+User asked for five more tools, each as its own page. 18 tools total (was 13).
+- `src/data/tools.ts`: 5 new entries (Images category) + 3 new icons (instagram, youtube, text); the two compress tools reuse the image-down icon. Home, /tools/, ToolShell jump bar and sitemap pick them up from the registry.
+- Resize for Instagram (`/tools/resize-instagram/`, `src/scripts/resize-instagram.js`): presets Square 1:1 1080², Portrait 4:5 1080×1350, Story/Reel 9:16 1080×1920, Landscape 1.91:1 1080×566; Fit (whole photo + background colour) / Fill (centre-crop) tabs; format + quality.
+- Resize for YouTube Thumbnail (`/tools/resize-youtube-thumbnail/`, `src/scripts/resize-youtube.js`): fixed 1280×720 16:9, same Fit/Fill engine as the Instagram tool.
+- Compress PNG (`/tools/compress-png/`, `src/scripts/compress-png.js`): PNG input only, lossless re-encode with Original vs Compressed compare; honest status when the file was already optimised (saving may be 0% or negative).
+- Compress JPG (`/tools/compress-jpg/`, `src/scripts/compress-jpg.js`): JPG input only, quality slider (default 85%), Original vs Compressed compare with % pill.
+- Add Text to Photo (`/tools/add-text-to-photo/`, `src/scripts/add-text.js`): type text, pick font (Inter / Georgia / elegant italic serif / mono), size as % of image width, colour, dark-outline toggle; drag the text on the preview (or arrow keys, or Top/Centre/Bottom buttons); text auto-shrinks to fit 90% of the width; download JPG or PNG at full resolution.
+- Counts: prose updated to 18 ("Eighteen focused utilities", descriptions); the home filter button and CTA are dynamic (TOOLS.length). README tools table updated (18 rows).
+- Verified 2026-12-04: build passes (23 pages), all five tools convert/download from real uploads, home shows 18 cards, sitemap lists the new pages, 0px overflow, no console errors.

@@ -16,6 +16,11 @@ Calmer Internet is a small collection of everyday utilities — compress an imag
 | [Circle crop](/tools/circle-crop/) | Cut a photo into a perfect circle with a transparent PNG background |
 | [Rotate & flip](/tools/rotate-flip/) | Rotate 90° left or right, flip horizontal or vertical |
 | [Image format converter](/tools/convert-image/) | Convert between JPG, PNG and WebP — PNG to JPG, JPG to PNG, anything to WebP |
+| [Resize for Instagram](/tools/resize-instagram/) | Square posts, portraits, stories and reels — 1:1, 4:5, 9:16 and landscape |
+| [Resize for YouTube thumbnail](/tools/resize-youtube-thumbnail/) | Exactly 1280×720, 16:9, fit or cropped |
+| [Compress PNG](/tools/compress-png/) | Lossless PNG re-encode, transparency kept |
+| [Compress JPG](/tools/compress-jpg/) | JPG quality slider with a live size comparison |
+| [Add text to photo](/tools/add-text-to-photo/) | Write on a photo — drag the text into place, pick a font and colour |
 | [Images to PDF](/tools/images-to-pdf/) | Turn a set of images into one clean, ordered PDF |
 | [Markdown to PDF](/tools/markdown-to-pdf/) | Paste Markdown, preview it live, save it as a real-text PDF |
 | [QR code generator](/tools/qr-code/) | QR codes for links, text and Wi-Fi networks |

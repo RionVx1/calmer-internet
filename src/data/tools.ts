@@ -16,6 +16,9 @@ export interface ToolMeta {
     | 'circle'
     | 'rotate'
     | 'convert'
+    | 'instagram'
+    | 'youtube'
+    | 'text'
     | 'file-pdf'
     | 'markdown'
     | 'qr'
@@ -169,6 +172,114 @@ export const TOOLS: ToolMeta[] = [
     formats: ['JPG ↔ PNG ↔ WebP', 'Quality control', 'No upload'],
     icon: 'convert',
     related: ['compress-image', 'resize-image', 'images-to-pdf'],
+  },
+  {
+    slug: 'resize-instagram',
+    url: '/tools/resize-instagram/',
+    name: 'Resize for Instagram',
+    category: 'Images',
+    categorySlug: 'images',
+    shortDesc: 'Resize photos for Instagram posts, portraits, stories and reels — 1:1, 4:5, 9:16 and landscape, ready to upload.',
+    seoTitle: 'Resize Image for Instagram — Post, Story & Reel Sizes (1080×1080, 1080×1920)',
+    seoDescription:
+      'Resize any photo for Instagram in your browser: square posts 1080×1080, portraits 4:5, stories and reels 1080×1920, or landscape. Fit or crop, no upload.',
+    keywords: [
+      'resize image for instagram',
+      'instagram post size',
+      'instagram story size 1080x1920',
+      'resize photo for instagram',
+      'instagram image resizer',
+      '1080x1080',
+    ],
+    formats: ['1:1 · 1080²', '4:5 · 1080×1350', '9:16 · 1080×1920', 'Fit / Fill'],
+    icon: 'instagram',
+    related: ['resize-image', 'circle-crop', 'compress-image'],
+  },
+  {
+    slug: 'resize-youtube-thumbnail',
+    url: '/tools/resize-youtube-thumbnail/',
+    name: 'Resize for YouTube Thumbnail',
+    category: 'Images',
+    categorySlug: 'images',
+    shortDesc: 'Resize any image to the perfect YouTube thumbnail size — 1280×720, 16:9, ready to upload.',
+    seoTitle: 'Resize Image for YouTube Thumbnail — 1280×720 (16:9)',
+    seoDescription:
+      'Resize any image to a YouTube thumbnail in your browser: exactly 1280×720, 16:9. Fit with a background or crop to fill, no upload.',
+    keywords: [
+      'resize image for youtube thumbnail',
+      'youtube thumbnail size',
+      '1280x720 thumbnail',
+      'youtube thumbnail resizer',
+      'thumbnail maker',
+    ],
+    formats: ['1280×720', '16:9', 'Fit / Fill'],
+    icon: 'youtube',
+    related: ['resize-image', 'resize-instagram', 'compress-image'],
+  },
+  {
+    slug: 'compress-png',
+    url: '/tools/compress-png/',
+    name: 'Compress PNG',
+    category: 'Images',
+    categorySlug: 'images',
+    shortDesc: 'Shrink PNG files by re-encoding them in your browser — same pixels, smaller file, transparency kept.',
+    seoTitle: 'Compress PNG Online Free — Reduce PNG File Size',
+    seoDescription:
+      'Compress PNG images directly in your browser. Re-encodes the file to remove bloat while keeping every pixel and the transparency intact. No upload.',
+    keywords: [
+      'compress png',
+      'reduce png size',
+      'png compressor',
+      'png optimizer',
+      'shrink png file',
+      'compress png online free',
+    ],
+    formats: ['PNG', 'Lossless', 'Transparency kept'],
+    icon: 'image-down',
+    related: ['compress-jpg', 'compress-image', 'convert-image'],
+  },
+  {
+    slug: 'compress-jpg',
+    url: '/tools/compress-jpg/',
+    name: 'Compress JPG',
+    category: 'Images',
+    categorySlug: 'images',
+    shortDesc: 'Shrink JPG photos with a quality slider — smaller files for the web, with a live size comparison.',
+    seoTitle: 'Compress JPG Online Free — Reduce JPG File Size',
+    seoDescription:
+      'Compress JPG photos directly in your browser. Pick a quality level and watch the file size drop, with a before/after comparison. No upload.',
+    keywords: [
+      'compress jpg',
+      'reduce jpg size',
+      'jpg compressor',
+      'jpeg optimizer',
+      'shrink jpg file',
+      'compress jpg online free',
+    ],
+    formats: ['JPG', 'Quality slider', 'Size compare'],
+    icon: 'image-down',
+    related: ['compress-png', 'compress-image', 'convert-image'],
+  },
+  {
+    slug: 'add-text-to-photo',
+    url: '/tools/add-text-to-photo/',
+    name: 'Add Text to Photo',
+    category: 'Images',
+    categorySlug: 'images',
+    shortDesc: 'Write text on any photo — drag it into place, pick a font, size and colour, then download.',
+    seoTitle: 'Add Text to Photo Online Free — Write on Pictures',
+    seoDescription:
+      'Add text to any photo in your browser. Type your caption, drag it into place, choose a font, size and colour, then download as JPG or PNG. No upload.',
+    keywords: [
+      'add text to photo',
+      'write text on image',
+      'text on picture',
+      'caption photo online',
+      'add text to image free',
+    ],
+    formats: ['Drag to place', 'Fonts & colours', 'JPG / PNG'],
+    icon: 'text',
+    related: ['circle-crop', 'resize-instagram', 'compress-image'],
   },
   {
     slug: 'images-to-pdf',
@@ -339,6 +450,10 @@ export const TOOL_ICONS: Record<ToolMeta['icon'], string> = {
     '<circle cx="12" cy="12" r="8"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
   rotate: '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/>',
   convert: '<path d="M4 8h13l-3.5-3.5M20 16H7l3.5 3.5"/>',
+  instagram:
+    '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/>',
+  youtube: '<rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9.5v5l4.5-2.5z"/>',
+  text: '<path d="M5 6h14M12 6v13M9 19h6"/>',
   'file-pdf':
     '<path d="M7 3h7l5 5v13H7zM14 3v5h5M9 15h2a1.5 1.5 0 0 1 0 3H9v-5m5 5v-5h1a2.5 2.5 0 0 1 0 5h-1m5-5h-2v5m0-2h2"/>',
   qr: '<rect x="4" y="4" width="7" height="7"/><rect x="6" y="6" width="3" height="3"/><rect x="17" y="4" width="3" height="3"/><rect x="4" y="17" width="7" height="3"/><path d="M15 12h2v2h-2zm4 3h2v2h-2zm-4 4h2v2h-2zm-2-7h2m5-8h2v2h-2z"/>',
