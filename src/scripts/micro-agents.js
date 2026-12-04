@@ -140,18 +140,34 @@ async function loadLibrary(statusEl) {
 
 async function loadChatModel(statusEl, onProgress) {
   // WebGPU first (fast, ~260 MB), WASM fallback (slow, ~369 MB).
+  // Only try WebGPU when the browser can actually hand us a GPU adapter:
+  // 'gpu' in navigator is true on browsers whose adapter request still
+  // fails, and a failed WebGPU attempt wastes the 260 MB download and can
+  // leave the runtime in a state where the CPU fallback fails too.
   const { pipeline } = TF;
   const modelId = AGENTS.chat.models[0].id;
+  let useWebGpu = false;
   try {
-    const pipe = await pipeline('text-generation', modelId, { device: 'webgpu', dtype: 'q4f16', progress_callback: onProgress });
-    state.chat.device = 'webgpu';
-    return pipe;
-  } catch (e) {
-    statusEl.textContent = 'WebGPU is not available here — loading the slower CPU version…';
-    const pipe = await pipeline('text-generation', modelId, { device: 'wasm', dtype: 'q4', progress_callback: onProgress });
-    state.chat.device = 'wasm';
-    return pipe;
+    const adapter = await navigator.gpu?.requestAdapter();
+    useWebGpu = !!adapter;
+  } catch (_) { useWebGpu = false; }
+  if (useWebGpu) {
+    try {
+      const pipe = await pipeline('text-generation', modelId, { device: 'webgpu', dtype: 'q4f16', progress_callback: onProgress });
+      state.chat.device = 'webgpu';
+      return pipe;
+    } catch (e) {
+      statusEl.textContent = 'WebGPU is not available here — loading the slower CPU version…';
+    }
+  } else {
+    statusEl.textContent = 'No GPU here — loading the slower CPU version…';
   }
+  // Fresh WASM paths for the CPU attempt: a failed WebGPU attempt must not
+  // leave the runtime pointing at the wrong binaries.
+  try { TF.env.backends.onnx.wasm.wasmPaths = LOCAL_WASM; } catch (_) {}
+  const pipe = await pipeline('text-generation', modelId, { device: 'wasm', dtype: 'q4', progress_callback: onProgress });
+  state.chat.device = 'wasm';
+  return pipe;
 }
 
 async function loadModel(key, statusEl, barEl) {
