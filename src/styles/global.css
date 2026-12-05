@@ -843,7 +843,7 @@ pre{padding:16px;overflow:auto;border:1px solid var(--line)}
   .footer-main{grid-template-columns:1fr;gap:28px;padding-bottom:32px}
   .footer-bottom{flex-direction:column}
   .app-compress,.app-resize,.app-crop,.app-pdf,.app-qr,.app-password,.app-video,.app-skill,.app-mdpdf{min-height:0!important}
-  .tool-tabs{overflow-x:auto}
+  .tool-tabs{overflow-x:auto;max-width:100%}
   .tool-tabs button{white-space:nowrap;flex:none}
   .actions button,.actions .button{width:100%}
 }
